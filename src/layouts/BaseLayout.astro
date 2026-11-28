@@ -1,0 +1,221 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
+  schemaType?: 'WebSite' | 'Article' | 'WebPage';
+  datePublished?: string;
+  dateModified?: string;
+  faqItems?: { question: string; answer: string }[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  breadcrumbs = [],
+  schemaType = 'WebPage',
+  datePublished = '2026-11-27',
+  dateModified = '2026-11-27',
+  faqItems = [],
+} = Astro.props;
+
+const siteOrigin = 'https://jckoubei.blog';
+const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = `${siteOrigin}${normalizedPath === '//' ? '/' : normalizedPath}`;
+
+const structuredData: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: '机场口碑',
+    alternateName: 'Airport Reputation',
+    url: `${siteOrigin}/`,
+    inLanguage: 'zh-CN',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteOrigin}/search/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  structuredData.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      item: `${siteOrigin}${b.url}`,
+    })),
+  });
+}
+
+if (schemaType === 'Article') {
+  structuredData.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    inLanguage: 'zh-CN',
+    datePublished,
+    dateModified,
+    mainEntityOfPage: canonicalUrl,
+    publisher: {
+      '@type': 'Organization',
+      name: '机场口碑 jckoubei.blog',
+      url: `${siteOrigin}/`,
+    },
+  });
+}
+
+if (faqItems.length > 0) {
+  structuredData.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  });
+}
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:type" content={schemaType === 'Article' ? 'article' : 'website'} />
+    <meta property="og:site_name" content="机场口碑" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only">跳到主要内容</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <div id="global-toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      window.showToast = function (msg) {
+        const el = document.getElementById('global-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2600);
+      };
+
+      window.sharePage = async function (title, url) {
+        const targetUrl = url || window.location.href;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: title || document.title, url: targetUrl });
+            window.showToast('已调用系统分享');
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(targetUrl);
+          window.showToast('已复制规范链接：' + targetUrl);
+        } catch {
+          window.showToast('复制失败，请手动复制地址栏链接');
+        }
+      };
+
+      (function initCardFavorites() {
+        const STORAGE_KEY = 'jckoubei_favorites';
+        const getFavs = () => {
+          try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          } catch {
+            return [];
+          }
+        };
+        const saveFavs = (list) => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        };
+        const syncFavButtons = () => {
+          const favs = getFavs();
+          document.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
+            const slug = btn.getAttribute('data-slug');
+            const name = btn.getAttribute('data-name') || '';
+            const isFav = favs.some((item) => item.slug === slug);
+            btn.setAttribute('aria-pressed', String(isFav));
+            btn.setAttribute('aria-label', isFav ? `取消收藏 ${name}` : `收藏 ${name}`);
+            const heart = btn.querySelector('.fav-heart');
+            if (heart) {
+              heart.textContent = isFav ? '♥' : '♡';
+            } else {
+              btn.textContent = isFav ? '♥' : '♡';
+            }
+          });
+        };
+        document.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slug = btn.getAttribute('data-slug');
+            const name = btn.getAttribute('data-name');
+            let favs = getFavs();
+            if (favs.some((item) => item.slug === slug)) {
+              favs = favs.filter((item) => item.slug !== slug);
+              window.showToast && window.showToast(`已从个人中心移除 ${name}`);
+            } else {
+              favs.push({
+                slug,
+                name,
+                url: `/brands/${slug}/`,
+                savedAt: new Date().toISOString().slice(0, 10),
+              });
+              window.showToast && window.showToast(`已收藏 ${name} 到个人中心`);
+            }
+            saveFavs(favs);
+            syncFavButtons();
+          });
+        });
+        syncFavButtons();
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEY) syncFavButtons();
+        });
+      })();
+    </script>
+  </body>
+</html>

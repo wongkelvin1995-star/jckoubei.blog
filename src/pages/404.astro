@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import brands from '../data/brands.json';
+---
+
+<BaseLayout
+  title="页面未找到 (404)｜机场口碑"
+  description={`您访问的页面不存在或已迁移，请返回机场口碑首页或浏览${brands.length}家品牌口碑档案。`}
+  noindex={true}
+>
+  <section class="section">
+    <div class="container">
+      <div class="crystal-card" style="padding: 40px; max-width: 680px; margin: 0 auto; text-align: center;">
+        <span class="badge badge-warn">404 Not Found</span>
+        <h1 style="margin-top: 16px;">未找到该页面</h1>
+        <p style="color: var(--text-muted);">
+          您访问的 URL 可能已调整或输入有误。您可以通过全站搜索查找品牌、评价或选购核验指南。
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px;">
+          <a href="/" class="btn btn-primary">返回首页</a>
+          <a href="/brands/" class="btn btn-secondary">浏览 {brands.length} 家品牌</a>
+          <a href="/search/" class="btn btn-secondary">全站搜索</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

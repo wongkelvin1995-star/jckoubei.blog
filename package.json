@@ -1,0 +1,22 @@
+{
+  "name": "jckoubei.blog",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "import:brands": "node scripts/import-brands.mjs",
+    "dev": "astro dev",
+    "build": "astro build && node scripts/generate-sitemap.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/unit.test.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "indexnow:dry": "node scripts/indexnow.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "astro": "^7.4.13"
+  }
+}

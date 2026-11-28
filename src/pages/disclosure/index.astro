@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+
+const brandCount = brands.length;
+const title = `推广披露与利益关系说明 - 机场口碑｜${brandCount}家机场品牌资料与选购参考`;
+const description = `机场口碑已收录${brandCount}家机场品牌，持续整理品牌历史、套餐价格、用户口碑及服务特色。本页面介绍本站推广合作、资料来源、内容管理、价格说明及用户选购原则。`;
+
+const stats = [
+  { value: `${brandCount}家`, label: '已收录品牌' },
+  { value: '独立档案', label: '品牌资料管理' },
+  { value: '多维分析', label: '口碑研究' },
+  { value: '持续维护', label: '资料更新机制' },
+];
+
+const exploreLinks = [
+  { title: `${brandCount}家机场品牌目录`, desc: '查看全部品牌档案、口碑亮点与历史套餐', url: '/brands/' },
+  { title: '机场品牌口碑', desc: '了解评价来源分层与用户反馈核验标准', url: '/reviews/' },
+  { title: '机场套餐价格', desc: '按周期、流量与预算筛选历史套餐记录', url: '/compare/plans/' },
+  { title: '机场选购指南', desc: '订阅前必查的服务条款与试错清单', url: '/recommendations/buying-checklist/' },
+  { title: '关于本站', desc: '了解机场口碑的定位与核心编辑原则', url: '/about/' },
+  { title: '联系与纠错', desc: '提交资料更正依据与问题反馈说明', url: '/corrections/' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/disclosure/"
+  schemaType="Article"
+  datePublished="2026-11-27"
+  dateModified="2026-11-28"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '推广披露与利益关系说明', url: '/disclosure/' },
+  ]}
+>
+  <section class="trust-page">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">推广披露与利益关系说明</span>
+      </nav>
+
+      <!-- Header -->
+      <header class="trust-header">
+        <span class="badge badge-crystal">Professional Trust Center · 专业透明信息中心</span>
+        <h1>推广披露与利益关系说明</h1>
+        <p class="trust-lead">
+          机场口碑致力于为用户提供全面的机场品牌资料、历史运营信息、套餐价格分析、服务特色及选购参考。为了帮助读者更加清楚地了解本站的内容来源、推广合作关系及资料整理原则，特作以下说明。
+        </p>
+
+        <!-- 顶部 4 项资料统计区 -->
+        <div class="trust-stats" role="list" aria-label="资料库收录概览">
+          {stats.map((s) => (
+            <div class="trust-stat-card" role="listitem">
+              <strong>{s.value}</strong>
+              <span>{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </header>
+
+      <!-- 大型白色圆角正文容器 -->
+      <article class="trust-container">
+        <!-- 01 · 推广链接与佣金关系 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </span>
+            <h2>01 · 推广链接与佣金关系</h2>
+          </div>
+          <div class="chapter-body">
+            <p>本站目前已收录{brandCount}家机场品牌，涵盖不同价格区间、套餐类型、网络服务特色及用户使用需求。</p>
+            <p>部分品牌详情页面提供专属推广链接。当用户通过本站提供的推广入口完成注册或套餐购买时，本站可能获得相应的推广佣金。推广佣金通常不会额外增加用户的购买成本，最终支付金额以品牌结算页面为准。</p>
+            <p>相关推广收益可用于网站维护、资料更新、内容研究及后续服务体验优化。</p>
+            <p>本站会明确标识商业推广链接，帮助读者了解相关利益关系，并保留自主选择购买渠道的权利。</p>
+          </div>
+        </section>
+
+        <!-- 02 · 品牌收录范围与展示说明 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
+            </span>
+            <h2>02 · 品牌收录范围与展示说明</h2>
+          </div>
+          <div class="chapter-body">
+            <p>机场口碑目前建立了{brandCount}家机场品牌的独立资料档案，持续整理以下内容：</p>
+            <ul>
+              <li>品牌介绍与历史资料</li>
+              <li>套餐价格及付款周期</li>
+              <li>品牌优势与服务特色</li>
+              <li>网络线路及节点信息</li>
+              <li>客户端与设备兼容性</li>
+              <li>用户反馈与公开口碑</li>
+              <li>优惠活动及购买建议</li>
+              <li>服务政策及风险提示</li>
+            </ul>
+            <p>本站的品牌展示顺序基于编辑规划、内容定位及资料整理需求进行安排，不代表独立实测性能排名或官方权威评级。</p>
+            <p>品牌口碑亮点、优势标签及适合人群等内容，均应依据对应品牌资料进行整理，不以推广佣金比例或档案数量作为口碑评分依据。</p>
+          </div>
+        </section>
+
+        <!-- 03 · 内容原则与资料真实性 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+            <h2>03 · 内容原则与资料真实性</h2>
+          </div>
+          <div class="chapter-body">
+            <p>本站重视品牌资料的准确性、完整性及参考价值，并遵循以下内容管理原则：</p>
+            <ul>
+              <li>尊重品牌公开资料及实际服务政策。</li>
+              <li>不虚构套餐价格、节点数量及网络测速结果。</li>
+              <li>不编造用户评价、品牌评分或使用体验。</li>
+              <li>对历史价格及现行价格进行合理区分。</li>
+              <li>不因推广合作关系而隐瞒已知服务限制及合理负面反馈。</li>
+              <li>明确区分公开资料、品牌方信息及独立实测结果。</li>
+              <li>对已经发生变化的品牌资料进行持续更新。</li>
+            </ul>
+            <p>对于尚未进行独立测试或无法获得完整证据的内容，应保留必要的来源说明，不将公开宣传直接描述为本站亲身体验。</p>
+          </div>
+        </section>
+
+        <!-- 04 · 套餐价格与优惠活动说明 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+              </svg>
+            </span>
+            <h2>04 · 套餐价格与优惠活动说明</h2>
+          </div>
+          <div class="chapter-body">
+            <p>本站展示的机场套餐价格、历史优惠活动及相关优惠码，均根据已有品牌资料进行整理。</p>
+            <p>由于不同机场可能不定期调整套餐价格、流量额度、付款周期及优惠规则，本站展示的信息可能与品牌当前结算页面存在时间差。</p>
+            <p>用户购买前应核对套餐名称、付款金额、流量额度、使用期限及售后政策，并以品牌最新公布的信息为准。</p>
+            <p>涉及历史最低价格时，应明确标注为历史参考价格，不得将已结束的优惠活动描述为当前有效活动。</p>
+          </div>
+        </section>
+
+        <!-- 05 · 用户口碑与品牌评价原则 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <h2>05 · 用户口碑与品牌评价原则</h2>
+          </div>
+          <div class="chapter-body">
+            <p>机场口碑将持续关注各品牌的公开用户反馈、服务变化、历史运营记录及相关使用体验。</p>
+            <p>对于用户评价及品牌口碑内容，本站采用统一的资料整理原则，兼顾品牌优势、实际限制及不同用户的使用需求。</p>
+            <p>未取得真实用户反馈的品牌，不得生成虚构好评、虚假评分或用户满意度数据。</p>
+            <p>品牌推荐内容仅作为用户选购参考，不代表所有用户均可获得相同的网络使用体验。</p>
+          </div>
+        </section>
+
+        <!-- 06 · 资料更新与纠错机制 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+            </span>
+            <h2>06 · 资料更新与纠错机制</h2>
+          </div>
+          <div class="chapter-body">
+            <p>本站将持续完善{brandCount}家机场品牌资料档案，并根据品牌套餐调整、服务政策变化、公开反馈及新增资料进行更新。</p>
+            <p>如果读者发现品牌信息、套餐价格、推广链接或相关服务说明存在错误，欢迎通过本站现有 <a href="/corrections/">联系与纠错渠道</a> 提交反馈。</p>
+            <p>对于有可靠依据的纠错信息，本站将进行检查并及时修正。</p>
+          </div>
+        </section>
+
+        <!-- 07 · 用户购买与使用提示 -->
+        <section class="trust-chapter">
+          <div class="chapter-head">
+            <span class="chapter-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
+              </svg>
+            </span>
+            <h2>07 · 用户购买与使用提示</h2>
+          </div>
+          <div class="chapter-body">
+            <p>不同机场品牌在价格、流量、设备支持、网络线路及售后政策方面存在差异。</p>
+            <p>建议用户根据自身预算、设备环境、使用场景及实际需求进行选择，不盲目追求低价、大流量或长期订阅。</p>
+            <p>如需了解最新套餐价格、第三方客户端支持、订阅链接获取方式及售后服务政策，请优先通过对应品牌官方客服渠道咨询。</p>
+            <p>本站提供的品牌资料及选购建议仅供参考，具体服务由相应品牌提供。</p>
+          </div>
+        </section>
+      </article>
+
+      <!-- 底部内部链接：探索更多机场品牌资料 -->
+      <section class="explore-more">
+        <h2>探索更多机场品牌资料</h2>
+        <div class="explore-grid">
+          {exploreLinks.map((item) => (
+            <a href={item.url} class="explore-card">
+              <strong>{item.title}</strong>
+              <span>{item.desc}</span>
+              <span class="explore-arrow">进入查看 →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .trust-page {
+    padding: 40px 0 56px;
+    background: linear-gradient(180deg, #EEF5FF 0%, #F8FBFF 45%, #FFFFFF 100%);
+  }
+
+  .trust-header {
+    max-width: 920px;
+    margin-bottom: 28px;
+  }
+
+  .trust-header h1 {
+    color: #15253F;
+    font-weight: 800;
+    margin-top: 12px;
+    margin-bottom: 14px;
+  }
+
+  .trust-lead {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .trust-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .trust-stat-card {
+    background: #FFFFFF;
+    border: 1px solid #CFE0FA;
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 18px -10px rgba(45, 108, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .trust-stat-card strong {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #1E54D7;
+  }
+
+  .trust-stat-card span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .trust-container {
+    background: #FFFFFF;
+    border: 1px solid #D4E3FA;
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-shadow: 0 12px 36px -14px rgba(45, 108, 255, 0.14), 0 2px 8px rgba(21, 37, 63, 0.03);
+    max-width: 960px;
+  }
+
+  .trust-chapter {
+    padding: 26px 0;
+    border-bottom: 1px solid #E8F0FC;
+  }
+
+  .trust-chapter:first-child {
+    padding-top: 0;
+  }
+
+  .trust-chapter:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .chapter-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .chapter-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #EAF2FF;
+    border: 1px solid #C9DFFF;
+    color: #1E54D7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .chapter-head h2 {
+    margin: 0;
+    font-size: 1.28rem;
+    color: #15253F;
+  }
+
+  .chapter-body {
+    padding-left: 52px;
+    font-size: 0.98rem;
+    line-height: 1.85;
+    color: #334155;
+  }
+
+  .chapter-body p {
+    margin-bottom: 12px;
+  }
+
+  .chapter-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .chapter-body ul {
+    margin: 10px 0 14px;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .explore-more {
+    margin-top: 36px;
+    max-width: 960px;
+  }
+
+  .explore-more h2 {
+    font-size: 1.35rem;
+    color: #15253F;
+    margin-bottom: 16px;
+  }
+
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .explore-card {
+    background: #FFFFFF;
+    border: 1px solid #D4E3FA;
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .explore-card:hover {
+    transform: translateY(-2px);
+    border-color: #4A89FF;
+    box-shadow: 0 10px 24px -10px rgba(45, 108, 255, 0.2);
+    text-decoration: none;
+  }
+
+  .explore-card strong {
+    color: #15253F;
+    font-size: 1rem;
+  }
+
+  .explore-card span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .explore-arrow {
+    color: #1E54D7 !important;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 768px) {
+    .trust-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .trust-container {
+      padding: 22px 18px;
+      border-radius: 16px;
+    }
+    .chapter-body {
+      padding-left: 0;
+    }
+    .explore-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="关于机场口碑（jckoubei.blog）｜品牌定位与编辑准则"
+  description="了解机场口碑（Airport Reputation）的建站目标、Crystal ULTIMATE × Benchmark PRO 研究体系以及资料真实性边界。"
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于本站', url: '/about/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">关于机场口碑</span>
+      </nav>
+
+      <h1>关于机场口碑（jckoubei.blog）</h1>
+
+      <div class="crystal-card prose" style="padding: 28px; max-width: 100%; margin-top: 16px;">
+        <p>
+          <strong>机场口碑（Airport Reputation · jckoubei.blog）</strong>专注于机场品牌口碑、服务条款、历史套餐价格、公开用户反馈与购买风险核验。我们致力于在信息高度不对称的网络代理订阅领域，建立一套透明、可追溯、区分事实与分析的选购参考体系。
+        </p>
+
+        <h2>我们的四项核心原则</h2>
+        <ul>
+          <li><strong>区分事实与未知</strong>：明确区分商家宣传、公开历史资料、外部测速快照、经核验用户反馈与编辑分析；未知项统一标为“未核验”，不把未知记为零分或满分。</li>
+          <li><strong>绝不虚构数据</strong>：不编造用户评价、五星好评率、虚假头像、自建测速数字或未验证的实时在售报价。</li>
+          <li><strong>保留历史口径冲突</strong>：对于不同来源存在冲突的流量重置口径（如年付总流量 vs 每月刷新），如实分别列出且不强行折算每 GB 成本。</li>
+          <li><strong>公开利益关系</strong>：全站明确披露推广链接（<code>rel="sponsored"</code>）与编辑展示顺序来源，不将推广顺序包装为性能排行榜。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

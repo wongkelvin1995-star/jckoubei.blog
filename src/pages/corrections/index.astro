@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+---
+
+<BaseLayout
+  title="评价更正与资料纠错｜机场口碑"
+  description={`发现${brands.length}家机场品牌的历史套餐、服务状态或条款存在错误或已更新时，如何提交纠错依据与查看更正记录。`}
+  canonicalPath="/corrections/"
+  schemaType="Article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '资料纠错', url: '/corrections/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">评价更正与资料纠错</span>
+      </nav>
+
+      <h1>评价更正与资料纠错</h1>
+
+      <div class="bench-card prose" style="padding: 28px; max-width: 100%; margin-top: 16px;">
+        <h2>一、纠错受理范围</h2>
+        <p>如果您是服务商官方团队或已核验用户，发现本站收录的以下信息存在错漏或已发生实质变化，欢迎提交纠错：</p>
+        <ul>
+          <li>历史套餐价格、流量重置口径或计费周期记录误差；</li>
+          <li>官方最新公开条款（退款政策、设备限制、客服联系方式）的补充；</li>
+          <li>已中断服务恢复运营的官方公告依据，或品牌方对用户反馈的正式回应。</li>
+        </ul>
+
+        <h2>二、如何提交纠错</h2>
+        <p>
+          因本站当前为静态发布架构，暂未提供在线自动表单。请通过 <a href="/contact/">联系我们</a> 页面提供的官方联系渠道，附上：<strong>目标页面 URL + 具体错误描述 + 可核验的原始来源截图或公开公告链接</strong>。编辑核验确认后，将在对应页面更新内容并记录实质修改日期。
+        </p>
+
+        <h2>三、已公开更正记录</h2>
+        <p>截至 2026-11-27 基准版发布，暂无已处理的外部更正记录。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

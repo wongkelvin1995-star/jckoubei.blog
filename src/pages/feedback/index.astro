@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="提交机场反馈与使用体验｜机场口碑"
+  description="了解向机场口碑投稿真实使用体验的格式规范、隐私脱敏要求、人工审核流程及当前开放状态。"
+  canonicalPath="/feedback/"
+  schemaType="Article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '反馈与投稿', url: '/feedback/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">提交机场反馈与使用体验</span>
+      </nav>
+
+      <h1>提交机场反馈与使用体验</h1>
+
+      <div class="disclosure-box" style="margin: 18px 0;">
+        <strong>当前在线投稿通道状态说明：</strong>
+        本站当前为纯静态部署架构，暂未接入服务端数据库与在线自动投稿表单，因此<strong>不提供前端假提交功能</strong>。如需提交反馈或补充证据，请参考下方脱敏规范并通过 <a href="/contact/">联系页面</a> 说明的渠道联系编辑人工审核。
+      </div>
+
+      <div class="bench-card prose" style="padding: 28px; max-width: 100%;">
+        <h2>一、投稿与反馈审核标准</h2>
+        <p>为确保每一条展示的评价都可追溯且不侵犯个人隐私，所有投稿须经人工核验后方能归档公开：</p>
+        <ul>
+          <li><strong>必须包含上下文</strong>：品牌名称、购买套餐周期、大致使用日期、本地网络运营商及具体使用场景。</li>
+          <li><strong>正负评价同标准</strong>：不因推广返佣删除合理负面反馈，也不接受无事实依据的情绪化指控或水军刷评。</li>
+          <li><strong>隐私脱敏要求</strong>：提交前请务必删除或遮挡个人邮箱账号、完整订阅链接（Token）、订单号及精确住址等敏感信息。</li>
+        </ul>
+
+        <h2>二、反馈处理流程</h2>
+        <ol>
+          <li>用户按规范整理使用记录与脱敏凭证。</li>
+          <li>编辑核查信息完整性，排除同源转载与明显刷评。</li>
+          <li>标注核验状态与样本限制后归档至对应品牌页面，并允许品牌方提交公开回应。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

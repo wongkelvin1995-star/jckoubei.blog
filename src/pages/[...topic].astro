@@ -1,0 +1,268 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import brands from '../data/brands.json';
+import { topicPages } from '../data/topics';
+
+export function getStaticPaths() {
+  return topicPages.map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props;
+const pathParts = topic.slug.split('/');
+const breadcrumbs = [{ name: '首页', url: '/' }];
+if (pathParts.length > 1) {
+  const parent = topicPages.find((t) => t.slug === pathParts[0]);
+  if (parent) {
+    breadcrumbs.push({ name: parent.category, url: parent.url });
+  }
+}
+breadcrumbs.push({ name: topic.h1, url: topic.url });
+---
+
+<BaseLayout
+  title={topic.title}
+  description={topic.description}
+  canonicalPath={topic.url}
+  schemaType="Article"
+  datePublished={topic.datePublished}
+  dateModified={topic.dateModified}
+  breadcrumbs={breadcrumbs}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        {breadcrumbs.map((b, i) => (
+          <>
+            {i > 0 && <span>/</span>}
+            {i === breadcrumbs.length - 1 ? (
+              <span aria-current="page">{b.name}</span>
+            ) : (
+              <a href={b.url}>{b.name}</a>
+            )}
+          </>
+        ))}
+      </nav>
+
+      <div class="topic-layout">
+        <div class="topic-main">
+          <!-- 16:9 Crystal Tech Cover Illustration -->
+          <div class="topic-cover" aria-hidden="true">
+            <svg viewBox="0 0 800 450" class="cover-svg">
+              <defs>
+                <linearGradient id="covGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#EEF5FF" />
+                  <stop offset="50%" stop-color="#D9E6F8" />
+                  <stop offset="100%" stop-color="#E5E0FF" />
+                </linearGradient>
+                <linearGradient id="prism" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#62D8FF" stop-opacity="0.7" />
+                  <stop offset="50%" stop-color="#4A89FF" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#8A7CFF" stop-opacity="0.75" />
+                </linearGradient>
+              </defs>
+              <rect width="800" height="450" rx="18" fill="url(#covGrad)" />
+              <circle cx="640" cy="120" r="140" fill="#62D8FF" opacity="0.18" />
+              <circle cx="160" cy="340" r="120" fill="#8A7CFF" opacity="0.16" />
+              <polygon points="590,90 700,180 660,330 520,330 480,180" fill="url(#prism)" stroke="#FFFFFF" stroke-width="2" />
+              <polygon points="590,90 700,180 590,225" fill="#FFFFFF" opacity="0.45" />
+              <text x="56" y="185" fill="#172844" font-size="22" font-weight="700" font-family="sans-serif">{topic.category}</text>
+              <text x="56" y="235" fill="#1E54D7" font-size="30" font-weight="800" font-family="sans-serif">{topic.h1.slice(0, 18)}</text>
+              <text x="56" y="280" fill="#475569" font-size="18" font-family="sans-serif">jckoubei.blog · Crystal ULTIMATE × Benchmark PRO</text>
+            </svg>
+          </div>
+
+          <header class="topic-header">
+            <div class="topic-meta">
+              <span class="badge badge-crystal">{topic.category}</span>
+              <span>发布日期：{topic.datePublished}</span>
+              <span>实质更新：{topic.dateModified}</span>
+            </div>
+            <h1>{topic.h1}</h1>
+            <div class="topic-tools">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                onclick={`window.sharePage('${topic.h1}', 'https://jckoubei.blog${topic.url}')`}
+              >
+                分享本文
+              </button>
+              <a href="/corrections/" class="btn btn-ghost btn-sm">资料纠错 →</a>
+            </div>
+          </header>
+
+          <!-- 核心问题与直接结论 -->
+          <section class="crystal-card qa-box">
+            <h2>核心问题：{topic.mainQuestion}</h2>
+            <p class="qa-answer">{topic.directAnswer}</p>
+            <div class="evidence-grid">
+              <div>
+                <strong>证据状态：</strong>
+                <span>{topic.evidenceStatus}</span>
+              </div>
+              <div>
+                <strong>样本与限制：</strong>
+                <span>{topic.limitations}</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 正文分析 -->
+          <div class="bench-card prose topic-body">
+            {topic.sections.map((sec) => (
+              <section>
+                <h2>{sec.heading}</h2>
+                {sec.paragraphs.map((p) => (
+                  <p>{p}</p>
+                ))}
+                {sec.bullets && (
+                  <ul>
+                    {sec.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+
+            <section>
+              <h2>可执行核验清单</h2>
+              <ol>
+                {topic.checklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
+
+        <aside class="topic-sidebar">
+          <div class="crystal-card side-card">
+            <h3>相关研究与工具</h3>
+            <ul class="related-list">
+              {topic.relatedLinks.map((link) => (
+                <li>
+                  <a href={link.url}>{link.label} →</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="bench-card side-card">
+            <h3>资料来源与编辑声明</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px;">
+              本文基于 2026-11-28 整理之 {brands.length} 家品牌公开档案与方法论框架撰写，严格区分公开资料、编辑分析与未核验项。
+            </p>
+            <a href="/disclosure/" class="btn btn-secondary btn-sm" style="width: 100%;">查看推广与利益披露</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .topic-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 28px;
+    align-items: start;
+  }
+  .topic-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .topic-cover {
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--crystal-border);
+    box-shadow: var(--shadow-crystal);
+  }
+  .cover-svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .topic-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--text-subtle);
+  }
+  .topic-tools {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .qa-box {
+    padding: 22px;
+  }
+  .qa-box h2 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+  .qa-answer {
+    font-size: 1rem;
+    color: var(--crystal-heading);
+    font-weight: 500;
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--crystal-border);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .topic-body {
+    padding: 28px;
+    max-width: 100%;
+  }
+  .topic-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 86px;
+  }
+  .side-card {
+    padding: 20px;
+  }
+  .related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .related-list a {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 960px) {
+    .topic-layout {
+      grid-template-columns: 1fr;
+    }
+    .topic-sidebar {
+      position: static;
+    }
+    .evidence-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,54 @@
+{
+  "apiConfigured": false,
+  "cacheTtlSeconds": 300,
+  "note": "本站为纯静态架构，暂未接入实时节点测速接口与订阅测试环境。仅灵动云保留 2026-10-23 公开历史外部记录（非实时检测），其余 33 家均如实显示“暂无检测记录”，绝不生成虚假测速数值。",
+  "brands": {
+    "lingdong": {
+      "hasRealTimeApi": false,
+      "isHistorical": true,
+      "sourceLabel": "2026-10-23（历史外部记录）",
+      "nodes": [
+        {
+          "region": "香港",
+          "flag": "🇭🇰",
+          "nodeName": "香港节点（历史记录）",
+          "downloadMbps": "24.10 Mbps",
+          "latencyMs": "58.35 ms",
+          "status": "normal",
+          "statusText": "连接正常（历史）",
+          "testedAt": "2026-10-23（历史外部记录）"
+        },
+        {
+          "region": "新加坡",
+          "flag": "🇸🇬",
+          "nodeName": "新加坡节点（历史记录）",
+          "downloadMbps": "18.14 Mbps",
+          "latencyMs": "26.33 ms",
+          "status": "normal",
+          "statusText": "连接正常（历史）",
+          "testedAt": "2026-10-23（历史外部记录）"
+        },
+        {
+          "region": "日本",
+          "flag": "🇯🇵",
+          "nodeName": "日本节点（历史记录）",
+          "downloadMbps": "24.92 Mbps",
+          "latencyMs": "100.00 ms",
+          "status": "normal",
+          "statusText": "连接正常（历史）",
+          "testedAt": "2026-10-23（历史外部记录）"
+        },
+        {
+          "region": "美国",
+          "flag": "🇺🇸",
+          "nodeName": "美国节点（历史记录）",
+          "downloadMbps": "18.25 Mbps",
+          "latencyMs": "203.95 ms",
+          "status": "high_latency",
+          "statusText": "延迟较高（历史）",
+          "testedAt": "2026-10-23（历史外部记录）"
+        }
+      ]
+    }
+  }
+}

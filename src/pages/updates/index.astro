@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+import plans from '../../data/plans.json';
+---
+
+<BaseLayout
+  title="机场资料与事件更新日志｜机场口碑"
+  description="记录机场口碑（jckoubei.blog）的资料整理日期、34家品牌历史套餐归档及维护公告核验记录。"
+  canonicalPath="/updates/"
+  schemaType="Article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '更新日志', url: '/updates/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">资料与事件更新日志</span>
+      </nav>
+
+      <h1>机场资料与事件更新日志</h1>
+      <p style="color: var(--text-muted); max-width: 760px;">
+        本站仅在资料发生实质性变更时更新页面日期，不随静态构建统一刷新时间。以下为当前已记录的资料基准与维护核验状态。
+      </p>
+
+      <div class="crystal-card" style="padding: 24px; margin-top: 20px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <span class="badge badge-crystal">2026-11-28</span>
+          <strong>34 家机场品牌核心 MD 资料库导入与口径同步完成</strong>
+        </div>
+        <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-muted);">
+          <li>品牌扩充：沿用旧 18 家目录顺序并新增 16 家品牌，共计 {brands.length} 家。</li>
+          <li>历史报价：{plans.length} 条历史报价记录（含灵动云 V2.2 的 29 条报价及全部新增品牌记录）。</li>
+          <li>审核状态区分：仅灵动云保留委托方指定审核标记，其余 33 家标示为历史/公开资料整理（未独立复核）。</li>
+          <li>灵动云 Clash 口径：全站统一引导用户通过灵动云官方客服渠道咨询最新服务情报。</li>
+        </ul>
+      </div>
+
+      <div class="crystal-card" style="padding: 24px; margin-top: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <span class="badge badge-neutral">2026-11-27</span>
+          <strong>首批 18 家机场品牌历史档案建立</strong>
+        </div>
+        <ul style="margin: 0; padding-left: 1.2rem; color: var(--text-muted);">
+          <li>建立 18 家品牌独立研究档案与 168 条初始历史价格记录。</li>
+          <li>用户反馈库状态：0 条已核验一手反馈，全站统一显示“暂无经独立核验的用户反馈”。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

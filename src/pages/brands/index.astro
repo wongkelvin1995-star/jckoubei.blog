@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import brands from '../../data/brands.json';
+import plans from '../../data/plans.json';
+
+const orderedBrands = [...brands].sort((a, b) => a.displayOrder - b.displayOrder);
+const brandCount = orderedBrands.length;
+const planCount = plans.length;
+
+const title = `2026机场品牌大全｜${brandCount}家机场口碑、套餐价格与品牌对比 - 机场口碑`;
+const description = `机场口碑全面收录${brandCount}家机场品牌，整理品牌历史、套餐价格、核心优势、服务特色、设备兼容性及公开用户反馈，提供2026机场品牌对比、选购指南与风险参考。`;
+
+const statCards = [
+  { main: `${brandCount}家`, label: '收录品牌', sub: '统一建档 · 唯一展示序号' },
+  { main: '多维度', label: '品牌分析', sub: '历史 · 口碑 · 优势 · 限制' },
+  { main: '全周期', label: '套餐研究', sub: `已整理 ${planCount} 条历史报价` },
+  { main: '持续维护', label: '资料更新', sub: '核验口径 · 标注变更日期' },
+];
+
+const topicEntries = [
+  { label: `全部${brandCount}家机场品牌`, href: '#brand-directory', desc: '按 01–34 展示顺序浏览全部档案' },
+  { label: '品牌历史与口碑', href: '/service/history/', desc: '核查运营历史记录与公开反馈边界' },
+  { label: '最低套餐价格', href: '/compare/plans/', desc: `筛选与对比 ${planCount} 条历史套餐报价` },
+  { label: '高性价比套餐', href: '/compare/', desc: '横向比对不同品牌的月付与年付梯度' },
+  { label: '客户端与设备兼容', href: '/experience/devices/', desc: '多系统客户端与多设备并发口径说明' },
+  { label: '新手机场选购', href: '/recommendations/buying-checklist/', desc: '下单前必查的 8 项条款与试错清单' },
+  { label: '品牌服务评估', href: '/service/', desc: '客服响应、退款条款与售后服务透明度' },
+  { label: '风险预警与避坑', href: '/risk/', desc: '识别低价年付风险与服务中断信号' },
+];
+
+const directoryFaqs = [
+  {
+    question: '机场品牌大全中的展示序号（#01–#34）代表性能排名吗？',
+    answer: `不代表。本站展示序号（#01–#${String(brandCount).padStart(2, '0')}，其中飞V为 #06、浪网为 #07）仅用于品牌档案管理与目录索引，不代表独立实测速度、稳定性或服务质量排名。`,
+  },
+  {
+    question: '卡片上的最低月付或年付价格可以直接作为实时售价吗？',
+    answer: '不能。卡片价格均标注为历史月付参考价或历史年付参考价，来源于各品牌资料档案整理，实际售价、可用折扣及套餐配置请以品牌官网最新结算页面为准。',
+  },
+  {
+    question: '为什么部分品牌的设备支持显示「设备支持请咨询品牌客服」？',
+    answer: '因为部分品牌在公开资料中未提供完整、可验证的各系统安装包签名与版本兼容清单。为避免误导用户，资料不足时统一提示向品牌客服核对；涉及灵动云 Clash 及第三方订阅的相关问题，亦统一引导通过灵动云官方客服渠道咨询最新情报。',
+  },
+  {
+    question: '新手如何利用本页快速筛选适合自己的机场品牌？',
+    answer: '建议先估算每月实际流量消耗，再通过本页卡片对比月付试错门槛与付款周期，优先选择短周期（月付）验证本地网络适配情况，并结合品牌详情页中的退款条款、设备限制与风险提示做出决策。',
+  },
+  {
+    question: '收藏功能的数据保存在哪里？需要注册登录吗？',
+    answer: '无需注册登录。点击卡片右下角的心形收藏按钮后，品牌将保存在当前浏览器的本地存储（localStorage）中，并自动同步至个人中心页面，随时可查阅或移除。',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/brands/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场品牌大全', url: '/brands/' },
+  ]}
+  faqItems={directoryFaqs}
+>
+  <!-- 首屏 Hero（Crystal ULTIMATE × Benchmark PRO） -->
+  <section class="dir-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">机场品牌大全</span>
+      </nav>
+
+      <div class="dir-hero-shell">
+        <div class="dir-hero-head">
+          <span class="dir-en-eyebrow">AIRPORT BRAND DIRECTORY · 2026</span>
+          <h1 class="dir-h1">2026 机场品牌大全与口碑指南</h1>
+          <div class="dir-lead">
+            <p>
+              全面收录{brandCount}家机场品牌，深入整理品牌历史、核心优势、套餐价格、服务特色、设备兼容性及公开用户口碑。通过多维度品牌分析与长期资料整理，为新手用户、日常网络用户及不同预算需求的用户提供更全面的选购参考。
+            </p>
+            <p>
+              无论您关注入门价格、大流量套餐、付款周期、客户端兼容性或品牌历史，都可以通过机场口碑快速了解不同品牌的服务特点，并根据自身需求进行选择。
+            </p>
+          </div>
+        </div>
+
+        <!-- 四个白色半透明统计卡片 -->
+        <div class="dir-stats-grid" aria-label="品牌大全核心数据概览">
+          {statCards.map((item) => (
+            <div class="dir-stat-card">
+              <strong class="dir-stat-main">{item.main}｜{item.label}</strong>
+              <span class="dir-stat-sub">{item.sub}</span>
+            </div>
+          ))}
+        </div>
+
+        <!-- 浅蓝色选购提示栏 -->
+        <div class="dir-info-banner" role="note">
+          <span class="dir-info-icon" aria-hidden="true">i</span>
+          <p>
+            <strong>选购提示：</strong>不同机场在套餐价格、流量额度、客户端支持及使用政策方面存在差异。本站提供品牌资料与历史价格参考，最新服务信息请以对应品牌官方页面或客服答复为准。
+          </p>
+        </div>
+      </div>
+
+      <!-- 核心内容主题入口（8项真实可点击入口） -->
+      <div class="dir-topics-wrap" aria-label="机场口碑核心专题入口">
+        {topicEntries.map((topic) => (
+          <a href={topic.href} class="dir-topic-card">
+            <strong>{topic.label}</strong>
+            <span>{topic.desc}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 34家机场品牌综合信息卡片矩阵 -->
+  <section class="section" id="brand-directory">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge badge-crystal">Brand Profile PRO · 品牌综合信息卡片</span>
+          <h2 style="margin-top: 8px;">{brandCount}家机场品牌资料大全</h2>
+          <p>
+            全站统一按 01–{String(brandCount).padStart(2, '0')} 编辑展示顺序呈现（#06 飞V、#07 浪网，序号唯一不代表性能排名）。点击「查看品牌档案」进入独立研究页，或使用心形按钮收藏至个人中心。
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="/compare/" class="btn btn-primary btn-sm">横向对比品牌</a>
+          <a href="/compare/plans/" class="btn btn-secondary btn-sm">筛选 {planCount} 条报价</a>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {orderedBrands.map((brand) => (
+          <BrandCard brand={brand} showFavorite={true} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 品牌优势、价格、兼容与选购指南 -->
+  <section class="section section-soft">
+    <div class="container dir-guide-grid">
+      <article class="crystal-card dir-guide-card">
+        <h2>机场品牌优势与口碑分析</h2>
+        <p>
+          机场口碑对{brandCount}家机场品牌分别建立独立档案，提取各品牌的套餐结构、线路宣传线索与公开运营记录。对于缺乏可核验一手订单反馈的品牌，本站不生成虚构评分，而是如实呈现价格梯度、历史变更与服务特点，并在<a href="/service/history/">品牌历史与口碑</a>栏目持续追踪。
+        </p>
+      </article>
+
+      <article class="crystal-card dir-guide-card">
+        <h2>机场套餐价格对比</h2>
+        <p>
+          全站累计整理 {planCount} 条历史套餐报价，涵盖月付、季付、半年付、年付及一次性流量包。为避免误导，年付折合月均成本均明确标注「仅年付」，不将优惠活动价或流量重置包作为常规最低月付展示。您可前往<a href="/compare/plans/">机场套餐价格对比</a>按预算与周期筛选。
+        </p>
+      </article>
+
+      <article class="crystal-card dir-guide-card">
+        <h2>机场客户端与设备兼容指南</h2>
+        <p>
+          不同机场品牌在自研官方客户端、通用订阅及多设备并发策略上差异明显。对于暂未公开完整兼容清单的品牌，卡片统一提示咨询品牌客服；灵动云涉及 Clash 及第三方订阅的最新服务情报，统一通过灵动云官方客服渠道确认。详见<a href="/experience/devices/">设备兼容研究</a>。
+        </p>
+      </article>
+
+      <article class="crystal-card dir-guide-card">
+        <h2>如何选择适合自己的机场</h2>
+        <p>
+          建议新手与日常网络用户优先按「过去 30 天实际流量需求 → 短周期月付试错 → 核对设备限制与退款条款 → 再考虑长周期订阅」的步骤决策，避免盲目购买低价长周期套餐。更多实操细节请查阅<a href="/recommendations/buying-checklist/">新手机场选购核验清单</a>与<a href="/risk/">风险预警与避坑</a>。
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 常见问题 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>机场品牌常见问题</h2>
+          <p>汇总使用机场品牌大全与查看历史报价档案时的常见疑问与口径说明。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {directoryFaqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-body">
+              <p style="margin: 0;">{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .dir-hero {
+    padding: 28px 0 36px;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(98, 216, 255, 0.2), transparent 38%),
+      radial-gradient(circle at 92% 16%, rgba(138, 124, 255, 0.16), transparent 40%),
+      linear-gradient(180deg, #F3F8FF 0%, #F7FAFF 100%);
+    border-bottom: 1px solid var(--crystal-border);
+  }
+
+  .dir-hero-shell {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid #D6E4FA;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 12px 32px -14px rgba(30, 84, 215, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .dir-en-eyebrow {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #1E54D7;
+    background: #EAF2FF;
+    border: 1px solid #C8DDFC;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .dir-h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    color: #0F2957;
+    margin: 0 0 14px;
+    line-height: 1.22;
+  }
+
+  .dir-lead {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 920px;
+  }
+
+  .dir-lead p {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: #334155;
+  }
+
+  .dir-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dir-stat-card {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #D5E4FA;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 4px 12px -6px rgba(30, 84, 215, 0.1);
+  }
+
+  .dir-stat-main {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #15253F;
+  }
+
+  .dir-stat-sub {
+    font-size: 0.78rem;
+    color: #64748B;
+  }
+
+  .dir-info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .dir-info-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: #1E54D7;
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .dir-info-banner p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #1E3A5F;
+  }
+
+  .dir-topics-wrap {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dir-topic-card {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid #D7E5FA;
+    border-radius: 14px;
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .dir-topic-card:hover {
+    transform: translateY(-2px);
+    border-color: #1E54D7;
+    box-shadow: 0 8px 20px -10px rgba(30, 84, 215, 0.24);
+    text-decoration: none;
+  }
+
+  .dir-topic-card strong {
+    font-size: 0.92rem;
+    color: #15253F;
+  }
+
+  .dir-topic-card span {
+    font-size: 0.77rem;
+    color: #64748B;
+    line-height: 1.4;
+  }
+
+  .dir-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .dir-guide-card {
+    padding: 22px;
+  }
+
+  .dir-guide-card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #15253F;
+  }
+
+  .dir-guide-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #475569;
+  }
+
+  @media (max-width: 1024px) {
+    .dir-stats-grid,
+    .dir-topics-wrap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .dir-hero-shell {
+      padding: 20px 16px;
+    }
+    .dir-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .dir-topics-wrap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .dir-guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

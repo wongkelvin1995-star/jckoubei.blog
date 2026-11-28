@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+
+const title = '机场品牌口碑与服务条件对比｜机场口碑';
+const description = '支持最多4家机场品牌横向对比：查看历史套餐数量、入门月付参考、入口访问状态、口径冲突与客服条款核验情况。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/compare/"
+  schemaType="Article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌对比', url: '/compare/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">品牌口碑对比</span>
+      </nav>
+
+      <div class="section-header">
+        <div>
+          <span class="badge badge-bench">Benchmark PRO 横向对比</span>
+          <h1 style="margin-top: 8px;">机场品牌口碑与服务条件对比</h1>
+          <p>
+            选择最多 4 家品牌进行结构化字段对比。未取得可读条款的字段统一标示「无可核验资料」，不以默认排序代表性能高低。
+          </p>
+        </div>
+        <a href="/compare/plans/" class="btn btn-primary btn-sm">前往全部套餐价格筛选 →</a>
+      </div>
+
+      <div class="crystal-card" style="padding: 20px; margin-bottom: 24px;">
+        <h2 style="font-size: 1.05rem; margin-bottom: 12px;">选择对比品牌（最多 4 家）</h2>
+        <div class="brand-picker" id="brand-picker">
+          {brands.map((b, idx) => (
+            <label class="picker-chip">
+              <input
+                type="checkbox"
+                name="compare-brand"
+                value={b.slug}
+                checked={idx < 3}
+              />
+              <span>{b.name}</span>
+            </label>
+          ))}
+        </div>
+        <p id="picker-hint" style="font-size: 0.85rem; color: var(--text-subtle); margin: 10px 0 0;">
+          已选择 3 家（最多可选 4 家）
+        </p>
+      </div>
+
+      <div class="table-wrap" id="compare-table-wrap">
+        <table id="compare-table">
+          <thead>
+            <tr id="compare-thead-row">
+              <th>对比维度</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ brands }}>
+  const checkboxes = Array.from(document.querySelectorAll('input[name="compare-brand"]'));
+  const hint = document.getElementById('picker-hint');
+  const theadRow = document.getElementById('compare-thead-row');
+  const tbody = document.getElementById('compare-tbody');
+
+  function renderTable() {
+    const selectedSlugs = checkboxes.filter((c) => c.checked).map((c) => c.value);
+    const selected = brands.filter((b) => selectedSlugs.includes(b.slug));
+
+    if (hint) {
+      hint.textContent = `已选择 ${selected.length} 家（最多可选 4 家）`;
+    }
+
+    theadRow.innerHTML = '<th>对比维度</th>' + selected.map((b) => `<th><a href="${b.url}">${b.name}</a></th>`).join('');
+
+    if (selected.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2">请至少选择 1 家品牌进行对比。</td></tr>';
+      return;
+    }
+
+    const rows = [
+      { label: '档案编号（非性能名次）', fn: (b) => `#${String(b.order).padStart(2, '0')}` },
+      { label: '档案审核状态', fn: (b) => b.reviewStatus },
+      { label: '历史报价记录数', fn: (b) => `${b.planCount} 条` },
+      { label: '常规月付最低历史参考', fn: (b) => (b.minMonthlyPrice ? `¥${b.minMonthlyPrice}（${b.minMonthlyQuota}）` : '见详情') },
+      { label: 'Clash / 第三方订阅口径', fn: (b) => (b.slug === 'lingdong' ? '请通过官方客服渠道咨询最新服务情报' : '以服务商现行官方客服说明为准') },
+      { label: '一手用户反馈', fn: () => '暂无经独立核验的一手付费用户样本' },
+      { label: '客服与退款条款', fn: (b) => (b.sections?.refundPolicy ? b.sections.refundPolicy.slice(0, 80) + '…' : '无可核验完整官方条款') },
+      { label: '口径冲突/差异备注', fn: (b) => (b.diffNote ? b.diffNote : '无特殊冲突标注') },
+      { label: '资料日期', fn: (b) => b.sourceDate },
+    ];
+
+    tbody.innerHTML = rows
+      .map(
+        (r) =>
+          `<tr><th>${r.label}</th>${selected.map((b) => `<td>${r.fn(b)}</td>`).join('')}</tr>`
+      )
+      .join('');
+  }
+
+  checkboxes.forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const checkedCount = checkboxes.filter((c) => c.checked).length;
+      if (checkedCount > 4) {
+        cb.checked = false;
+        window.showToast && window.showToast('最多同时对比 4 家品牌');
+        return;
+      }
+      renderTable();
+    });
+  });
+
+  renderTable();
+</script>
+
+<style>
+  .brand-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    min-height: 38px;
+    border-radius: 10px;
+    background: var(--crystal-bg);
+    border: 1px solid var(--crystal-border);
+    font-size: 0.88rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .picker-chip input {
+    accent-color: var(--btn-primary-bg);
+  }
+</style>

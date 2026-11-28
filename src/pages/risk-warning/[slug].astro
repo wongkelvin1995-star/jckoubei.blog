@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { riskArticles } from '../../data/risk-articles';
+
+export function getStaticPaths() {
+  return riskArticles.map((art) => ({
+    params: { slug: art.slug },
+    props: { art },
+  }));
+}
+
+const { art } = Astro.props;
+---
+
+<BaseLayout
+  title={art.seoTitle}
+  description={art.description}
+  canonicalPath={art.url}
+  schemaType="Article"
+  datePublished={art.datePublished}
+  dateModified={art.dateModified}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '风险预警中心', url: '/risk/' },
+    { name: art.title, url: art.url },
+  ]}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/risk/">风险预警中心</a>
+        <span>/</span>
+        <span aria-current="page">{art.title}</span>
+      </nav>
+
+      <div class="topic-layout">
+        <div class="topic-main">
+          <header class="topic-header">
+            <div class="topic-meta">
+              <span class="badge badge-warn">{art.category}</span>
+              <span>发布日期：{art.datePublished}</span>
+              <span>实质更新：{art.dateModified}</span>
+            </div>
+            <h1>{art.title}</h1>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                onclick={`window.sharePage('${art.title}', 'https://jckoubei.blog${art.url}')`}
+              >
+                分享本文
+              </button>
+              <a href="/risk/" class="btn btn-ghost btn-sm">← 返回风险预警中心</a>
+            </div>
+          </header>
+
+          <section class="crystal-card qa-box">
+            <h2>核心要点摘要</h2>
+            <p class="qa-answer" style="margin: 0;">{art.summary}</p>
+          </section>
+
+          <div class="bench-card prose topic-body">
+            {art.sections.map((sec) => (
+              <section>
+                <h2>{sec.heading}</h2>
+                {sec.paragraphs.map((p) => (
+                  <p>{p}</p>
+                ))}
+                {sec.bullets && (
+                  <ul>
+                    {sec.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+
+            <section>
+              <h2>可执行核验清单</h2>
+              <ol>
+                {art.checklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
+
+        <aside class="topic-sidebar">
+          <div class="crystal-card side-card">
+            <h3>相关风险专题</h3>
+            <ul class="related-list">
+              {art.relatedUrls.map((l) => (
+                <li><a href={l.url}>{l.label} →</a></li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="bench-card side-card">
+            <h3>风险研究文章目录</h3>
+            <ul class="related-list">
+              {riskArticles.slice(0, 6).map((other) => (
+                <li>
+                  <a href={other.url}>{other.title}</a>
+                </li>
+              ))}
+            </ul>
+            <a href="/risk/#risk-articles" class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 12px;">
+              查看全部 12 篇专题
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .topic-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 28px;
+    align-items: start;
+  }
+  .topic-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .topic-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--text-subtle);
+  }
+  .qa-box {
+    padding: 22px;
+  }
+  .qa-box h2 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+  .qa-answer {
+    font-size: 1rem;
+    color: var(--crystal-heading);
+    font-weight: 500;
+  }
+  .topic-body {
+    padding: 28px;
+    max-width: 100%;
+  }
+  .topic-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 86px;
+  }
+  .side-card {
+    padding: 20px;
+  }
+  .related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .related-list a {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 960px) {
+    .topic-layout {
+      grid-template-columns: 1fr;
+    }
+    .topic-sidebar {
+      position: static;
+    }
+  }
+</style>

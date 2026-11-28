@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import brands from '../data/brands.json';
+---
+
+<BaseLayout
+  title="联系我们与渠道说明｜机场口碑"
+  description="机场口碑（jckoubei.blog）的资料纠错、品牌回应与合作联系渠道说明。"
+  canonicalPath="/contact/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '联系我们', url: '/contact/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">联系我们与渠道说明</span>
+      </nav>
+
+      <h1>联系我们与渠道说明</h1>
+
+      <div class="crystal-card prose" style="padding: 28px; max-width: 100%; margin-top: 16px;">
+        <h2>一、适用联系事项</h2>
+        <ul>
+          <li><strong>资料纠错</strong>：补充或更正 {brands.length} 家品牌档案中的历史价格、服务状态或最新官方条款。</li>
+          <li><strong>品牌方回应</strong>：针对已记录的事件或口径差异提交正式说明。</li>
+          <li><strong>用户反馈投稿</strong>：提交附带上下文且已脱敏的使用体验记录。</li>
+        </ul>
+
+        <h2>二、当前联系通道状态</h2>
+        <p>
+          本站目前处于静态站点首期发布阶段，暂未公开绑定在线工单系统或自动表单后端。相关渠道将在接入正式审核队列后于本页及 <a href="/updates/">更新日志</a> 中公布。在此期间，请勿向任何非本站域名宣称的“官方代理客服”发送个人订阅凭据或资金。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,166 @@
+---
+import brands from '../data/brands.json';
+import plans from '../data/plans.json';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <div class="footer-brand">
+          <strong>机场口碑 · jckoubei.blog</strong>
+          <span class="badge badge-crystal">Crystal ULTIMATE × Benchmark PRO</span>
+        </div>
+        <p class="footer-desc">
+          专注于机场品牌口碑、服务条款、历史套餐价格、公开用户反馈与购买风险核验。严格区分公开历史资料、编辑分析与未核验事项，不发布虚构测速或虚假好评。
+        </p>
+        <p class="footer-meta">
+          资料基准日：2026-11-28 · 收录品牌：{brands.length} 家 · 历史价格记录：{plans.length} 条
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>核心栏目</h3>
+        <ul>
+          <li><a href="/brands/">品牌口碑（{brands.length}家档案）</a></li>
+          <li><a href="/reviews/">用户评价与反馈</a></li>
+          <li><a href="/service/">服务质量评估</a></li>
+          <li><a href="/compare/">品牌与套餐对比</a></li>
+          <li><a href="/risk/">风险预警与避坑</a></li>
+          <li><a href="/recommendations/buying-checklist/">购买前核验清单</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>透明与规范</h3>
+        <ul>
+          <li><a href="/about/">关于机场口碑</a></li>
+          <li><a href="/methodology/">研究方法与证据分级</a></li>
+          <li><a href="/disclosure/">推广披露与利益关系</a></li>
+          <li><a href="/privacy/">隐私与数据说明</a></li>
+          <li><a href="/feedback/">投稿规范与反馈通道</a></li>
+          <li><a href="/corrections/">联系纠错与更正记录</a></li>
+          <li><a href="/sitemap/">HTML 站点地图</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>{brands.length} 家品牌索引</h3>
+        <div class="footer-brand-tags">
+          {brands.map((b) => (
+            <a href={b.url} class="footer-brand-link">{b.name}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 jckoubei.blog（机场口碑 / Airport Reputation）。本站含部分委托方推广链接，已按规范披露并标记 <code>rel="sponsored"</code>；排序为编辑展示顺序，非第三方性能实测榜单。</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--bench-heading);
+    color: #CBD5E1;
+    padding: 48px 0 28px;
+    margin-top: 48px;
+    border-top: 1px solid #243B61;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+    gap: 32px;
+    margin-bottom: 32px;
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .footer-brand strong {
+    color: #FFFFFF;
+    font-size: 1.1rem;
+  }
+
+  .footer-desc,
+  .footer-meta {
+    font-size: 0.88rem;
+    color: #94A3B8;
+    line-height: 1.6;
+  }
+
+  .footer-col h3 {
+    color: #FFFFFF;
+    font-size: 0.98rem;
+    margin-bottom: 14px;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-col a {
+    color: #CBD5E1;
+    font-size: 0.88rem;
+  }
+
+  .footer-col a:hover {
+    color: var(--crystal-accent);
+  }
+
+  .footer-brand-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .footer-brand-link {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    color: #E2E8F0 !important;
+  }
+
+  .footer-brand-link:hover {
+    background: rgba(98, 216, 255, 0.18);
+    border-color: var(--crystal-accent);
+    text-decoration: none;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 20px;
+    font-size: 0.82rem;
+    color: #94A3B8;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

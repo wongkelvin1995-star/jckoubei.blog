@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { riskEvents } from '../../../data/risk-events';
+
+export function getStaticPaths() {
+  return riskEvents.map((ev) => ({
+    params: { id: ev.eventId },
+    props: { ev },
+  }));
+}
+
+const { ev } = Astro.props;
+const url = `/risk/events/${ev.eventId}/`;
+const title = `${ev.brandName}${ev.brandIdentifier ? ` (${ev.brandIdentifier})` : ''} ${ev.categoryLabel}｜机场风险事件档案 - 机场口碑`;
+const description = `${ev.eventDate} ${ev.brandName}（${ev.categoryLabel}）：${ev.summary} 证据类型：${ev.evidenceType}。`;
+
+const colorClassMap = {
+  red: 'badge-risk-red',
+  orange: 'badge-warn',
+  yellow: 'badge-risk-yellow',
+  green: 'badge-risk-green',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={url}
+  schemaType="Article"
+  datePublished={ev.sourceCheckedAt}
+  dateModified={ev.sourceCheckedAt}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '风险预警中心', url: '/risk/' },
+    { name: `${ev.brandName}事件档案`, url },
+  ]}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/risk/">风险预警中心</a>
+        <span>/</span>
+        <span aria-current="page">{ev.brandName}（{ev.eventDate}）</span>
+      </nav>
+
+      <div class="crystal-card" style="padding: 28px; max-width: 920px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;">
+          <span class:list={['badge', colorClassMap[ev.statusColor]]}>{ev.categoryLabel}</span>
+          <span class="badge badge-neutral">事件日期：{ev.eventDate}</span>
+          <span class="badge badge-crystal">资料检查日期：{ev.sourceCheckedAt}</span>
+        </div>
+
+        <h1>{ev.brandName}（{ev.brandIdentifier}）｜{ev.categoryLabel}</h1>
+        <p style="font-size: 1.05rem; color: var(--crystal-heading); font-weight: 500;">{ev.summary}</p>
+
+        <div class="disclosure-box" style="margin: 18px 0;">
+          <strong>来源与独立性声明：</strong>
+          本事件档案整理自外部公开资料（{ev.evidenceType}），非本站独立实测结果，亦不属于本站收录的 34 家合作推广品牌范围。
+        </div>
+
+        <div class="ev-detail-grid">
+          <div class="bench-card" style="padding: 20px;">
+            <h2>已确认事实</h2>
+            <ul>
+              {ev.confirmedFacts.map((f) => <li>{f}</li>)}
+            </ul>
+          </div>
+
+          <div class="bench-card" style="padding: 20px;">
+            <h2>证据限制与边界</h2>
+            <p style="margin: 0; color: var(--text-muted);">{ev.limitations}</p>
+          </div>
+        </div>
+
+        <div class="crystal-card" style="padding: 20px; margin-top: 18px; background: #F8FBFF;">
+          <h2>用户应对建议</h2>
+          <p style="margin: 0;">{ev.userAdvice}</p>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <h2>原始资料来源</h2>
+          <ul>
+            {ev.sourceUrls.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="nofollow noopener">{s.label} ↗</a>
+                <small style="color: var(--text-subtle); margin-left: 8px;">({s.url})</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <h2>记录维护历史</h2>
+          <ul>
+            {ev.updateHistory.map((h) => (
+              <li><strong>{h.date}</strong>：{h.note}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--crystal-border);">
+          <a href="/risk/" class="btn btn-primary btn-sm">← 返回风险预警中心</a>
+          <a href="/corrections/" class="btn btn-secondary btn-sm">提交纠错或恢复证据</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .ev-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .ev-detail-grid ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--text-muted);
+  }
+  :global(.badge-risk-red) {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+  }
+  :global(.badge-risk-yellow) {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+  }
+  :global(.badge-risk-green) {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+  }
+  @media (max-width: 720px) {
+    .ev-detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

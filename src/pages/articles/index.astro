@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+import plans from '../../data/plans.json';
+import { topicPages } from '../../data/topics';
+
+const title = '阅读中心｜机场口碑原创研究与选购核验专题';
+const description = '汇集机场口碑识别、客服售后评价、年付风险分析、多场景使用限制与购买前核验清单等全部原创研究文章。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/articles/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '阅读中心', url: '/articles/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">阅读中心</span>
+      </nav>
+
+      <div class="section-header">
+        <div>
+          <span class="badge badge-crystal">Crystal ULTIMATE 阅读中心</span>
+          <h1 style="margin-top: 8px;">原创研究与口碑核验专题（共 {topicPages.length + 2} 篇）</h1>
+          <p>
+            每篇专题均明确核心问题、直接结论、证据状态与已知限制，不含无依据的排名或虚构体验。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {topicPages.map((t) => (
+          <article class="crystal-card art-item">
+            <div class="art-meta">
+              <span class="badge badge-crystal">{t.category}</span>
+              <time datetime={t.datePublished}>{t.datePublished}</time>
+            </div>
+            <h2><a href={t.url}>{t.h1}</a></h2>
+            <p>{t.description}</p>
+            <a href={t.url} style="font-weight: 600; font-size: 0.9rem;">阅读专题 →</a>
+          </article>
+        ))}
+
+        <article class="crystal-card art-item">
+          <div class="art-meta">
+            <span class="badge badge-bench">对比分析</span>
+            <time datetime="2026-11-27">2026-11-27</time>
+          </div>
+          <h2><a href="/compare/plans/">机场套餐价值分析：{plans.length}条历史价格筛选</a></h2>
+          <p>支持按品牌、计费周期与预算上限筛选全部 {plans.length} 条历史记录，标明冲突口径。</p>
+          <a href="/compare/plans/" style="font-weight: 600; font-size: 0.9rem;">进入筛选 →</a>
+        </article>
+
+        <article class="crystal-card art-item">
+          <div class="art-meta">
+            <span class="badge badge-neutral">维护日志</span>
+            <time datetime="2026-11-28">2026-11-28</time>
+          </div>
+          <h2><a href="/updates/">机场资料与事件更新日志</a></h2>
+          <p>记录 {brands.length} 家品牌档案导入、价格口径核验与未来实质性资料更正的时间线。</p>
+          <a href="/updates/" style="font-weight: 600; font-size: 0.9rem;">查看日志 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .art-item {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .art-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+  }
+  .art-item h2 {
+    font-size: 1.12rem;
+    margin: 0;
+  }
+  .art-item h2 a {
+    color: var(--crystal-heading);
+  }
+  .art-item p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+</style>

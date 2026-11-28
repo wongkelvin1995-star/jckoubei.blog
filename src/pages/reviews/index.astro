@@ -1,0 +1,337 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+
+const title = '机场评价与用户反馈：来源、日期与证据记录｜机场口碑';
+const description =
+  '汇总34家机场品牌的公开评价来源（第三方站长公开资料整理）、反馈归档模板与样本局限，区分商家声明、转载资料与可核验用户反馈。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/reviews/"
+  schemaType="Article"
+  datePublished="2026-11-27"
+  dateModified="2026-11-28"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场评价与用户反馈', url: '/reviews/' },
+  ]}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">机场评价与用户反馈：来源、日期与证据记录</span>
+      </nav>
+
+      <div class="topic-layout">
+        <div class="topic-main">
+          <header class="topic-header">
+            <div class="topic-meta">
+              <span class="badge badge-crystal">用户评价中心</span>
+              <span>发布日期：2026-11-27</span>
+              <span>实质更新：2026-11-28</span>
+            </div>
+            <h1>机场评价与用户反馈：来源、日期与证据记录</h1>
+          </header>
+
+          <section class="crystal-card qa-box">
+            <h2>核心问题：在哪里查看可信的机场评价与真实用户反馈？</h2>
+            <p class="qa-answer">
+              截至 2026-11-28，本站已归档 {brands.length} 家品牌的公开历史资料与第三方站长整理记录，但经本站独立核验的付费用户一手反馈目前为 0 条。我们如实标示来源属性与样本局限，不将未核验内容或模板示例冒充真实用户好评。
+            </p>
+            <div class="evidence-grid">
+              <div>
+                <strong>证据状态：</strong>
+                <span>{brands.length} 家品牌第三方站长公开资料已归档；一手付费用户反馈样本：0 条（待征集核验）。</span>
+              </div>
+              <div>
+                <strong>样本与限制：</strong>
+                <span>第三方站长公开资料可能源自相同上游页面，无法替代当前订阅后的个人实际体验。</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 新增：34家机场名称索引 + 第三方站长来源 + 评价归档模板 -->
+          <section class="crystal-card" style="padding: 24px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+              <h2 style="margin: 0; font-size: 1.25rem;">全部 {brands.length} 家机场品牌评价入口与来源说明</h2>
+              <span class="badge badge-neutral">资料来源：第三方站长公开资料整理</span>
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 14px;">
+              以下列出本站收录的全部 {brands.length} 家机场品牌（按档案编号顺排 #1–#34）。点击品牌名称可进入独立档案查看客服售后、退款条款与风险评估；各品牌原始基础资料均标注来自于第三方站长公开整理（2026-10 至 2026-11），暂不含独立核验的一手付费用户评价。
+            </p>
+            <div class="brand-name-grid">
+              {brands.map((b) => (
+                <a href={b.url} class="brand-name-chip">
+                  <span class="chip-num">#{b.editorRank}</span>
+                  <strong>{b.name}</strong>
+                  <small>第三方站长资料</small>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <section class="bench-card" style="padding: 24px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+              <h2 style="margin: 0; font-size: 1.25rem;">用户评价归档标准模板（示例格式，非真实用户评价）</h2>
+              <span class="badge badge-warn">示例模板 · 非真实好评</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 14px;">
+              为防止虚假刷评与无依据夸大，本站不编造任何“真实用户好评”。未来经脱敏核验后公开的用户评价与第三方站长引用记录，将统一按以下模板结构展示：
+            </p>
+            <div class="review-template-card">
+              <div class="tpl-head">
+                <strong>[示例模板] 品牌名称（例如：灵动云 / 暮光加速）</strong>
+                <span class="badge badge-crystal">正面反馈参考结构（示例）</span>
+              </div>
+              <dl class="tpl-dl">
+                <div>
+                  <dt>评价类型</dt>
+                  <dd>格式示例（正式上线后标明：已核验用户真实好评 / 中立反馈 / 问题投诉）</dd>
+                </div>
+                <div>
+                  <dt>资料来源</dt>
+                  <dd>第三方站长公开整理 / 用户脱敏投稿（须附来源站点名称与记录日期）</dd>
+                </div>
+                <div>
+                  <dt>使用套餐与周期</dt>
+                  <dd>例如：基础月付套餐 · 使用时长 2 个月（需核验脱敏凭证）</dd>
+                </div>
+                <div>
+                  <dt>正面体验摘要（模板示例）</dt>
+                  <dd>「在此填写可核验的具体正面体验，例如白天办公网页连通顺畅、工单回复清晰等客观描述，不使用“全网最快”等绝对化用语。」</dd>
+                </div>
+                <div>
+                  <dt>已知限制与核验备注</dt>
+                  <dd>仅代表该用户/第三方站长在特定运营商与时段下的样本，不代表全平台通用结论。</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+
+          <div class="bench-card prose topic-body">
+            <section>
+              <h2>一、评价来源的五类分层</h2>
+              <p>
+                在机场行业中，网络上流传的“用户评价”往往混杂了推广软文、同源转载与情绪化吐槽。为了避免误导读者，机场口碑将所有评价与资料严格划分为五类：商家官方声明、公开历史价目资料、第三方站长公开资料与外部测速记录、用户自述反馈（需脱敏核验）以及本站编辑分析。
+              </p>
+              <p>
+                在未取得订单截图脱敏核验或长期使用日志前，任何正面好评或负面投诉都不会被包装为“已证实的客观事实”。
+              </p>
+              <ul>
+                <li>商家声明：仅代表服务商单方承诺，需在结算页或条款中核实。</li>
+                <li>公开历史资料：标注检索日期（2026-11-28），不代表当前实时报价。</li>
+                <li>第三方站长公开资料与测速记录：来自外部测评站与导航站整理，仅反映特定时段记录，可能存在同源转载。</li>
+                <li>用户自述反馈：须移除账号、订阅 token 与订单号，经人工核验后方能公开。</li>
+                <li>编辑分析：基于已知结构的条件式解读，明确标注假设与未知边界。</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2>二、为什么本站不展示五星好评榜？</h2>
+              <p>
+                缺少真实样本时给出“4.8分”或“99%好评率”属于误导性装饰。在 Benchmark PRO 评估体系下，未知维度统一标示为“未核验”或“暂无样本”，既不记为 0 分，也不记为满分。
+              </p>
+              <p>
+                若您正在使用列表中的任一品牌，欢迎前往 <a href="/feedback/">反馈规范页面</a> 了解如何提供可追溯的使用记录，帮助完善后续样本库。
+              </p>
+            </section>
+
+            <section>
+              <h2>可执行核验清单</h2>
+              <ol>
+                <li>核对评价的发布日期是否在近 30–90 天内，过期评价参考价值大幅下降。</li>
+                <li>检查评价是否说明了套餐类型、使用时段（如晚高峰 20:00–23:00）与本地网络运营商。</li>
+                <li>留意文章末尾是否披露了推广链接（AFF）或返佣关系。</li>
+                <li>警惕多平台出现完全相同措辞的“真实体验”，这通常是同一推广稿件的批量分发。</li>
+              </ol>
+            </section>
+          </div>
+        </div>
+
+        <aside class="topic-sidebar">
+          <div class="crystal-card side-card">
+            <h3>相关研究与工具</h3>
+            <ul class="related-list">
+              <li><a href="/reviews/guide/">如何识别可信机场评价？ →</a></li>
+              <li><a href="/feedback/">提交使用体验与反馈规范 →</a></li>
+              <li><a href="/brands/">查看 {brands.length} 家品牌口碑档案 →</a></li>
+              <li><a href="/corrections/">评价更正与资料纠错 →</a></li>
+            </ul>
+          </div>
+
+          <div class="bench-card side-card">
+            <h3>资料来源与编辑声明</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px;">
+              本页汇总 34 家品牌档案与第三方站长公开来源说明，严格区分公开资料、示例模板与经核验的真实用户评价。
+            </p>
+            <a href="/disclosure/" class="btn btn-secondary btn-sm" style="width: 100%;">查看推广与利益披露</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .topic-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 28px;
+    align-items: start;
+  }
+  .topic-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .topic-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--text-subtle);
+  }
+  .qa-box {
+    padding: 22px;
+  }
+  .qa-box h2 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+  .qa-answer {
+    font-size: 1rem;
+    color: var(--crystal-heading);
+    font-weight: 500;
+  }
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--crystal-border);
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .brand-name-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .brand-name-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background: var(--crystal-bg);
+    border: 1px solid var(--crystal-border);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-main);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+  }
+  .brand-name-chip:hover {
+    border-color: var(--crystal-primary);
+    background: var(--crystal-bg-soft);
+    text-decoration: none;
+  }
+  .chip-num {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-subtle);
+  }
+  .brand-name-chip strong {
+    font-size: 0.94rem;
+    color: var(--crystal-heading);
+  }
+  .brand-name-chip small {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+  .review-template-card {
+    background: #F8FBFF;
+    border: 1px dashed #93B8FF;
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .tpl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--crystal-border);
+  }
+  .tpl-dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.9rem;
+  }
+  .tpl-dl dt {
+    font-weight: 700;
+    color: var(--crystal-heading);
+    margin-bottom: 2px;
+  }
+  .tpl-dl dd {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .topic-body {
+    padding: 28px;
+    max-width: 100%;
+  }
+  .topic-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 86px;
+  }
+  .side-card {
+    padding: 20px;
+  }
+  .related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .related-list a {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+  @media (max-width: 960px) {
+    .topic-layout {
+      grid-template-columns: 1fr;
+    }
+    .topic-sidebar {
+      position: static;
+    }
+    .evidence-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .brand-name-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

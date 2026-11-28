@@ -1,0 +1,259 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import brands from '../data/brands.json';
+import plans from '../data/plans.json';
+import { topicPages } from '../data/topics';
+
+const searchIndex = [
+  ...brands.map((b) => ({
+    type: '品牌档案',
+    title: b.name,
+    subtitle: `${b.alias ? b.alias + ' · ' : ''}${b.planCount}条历史套餐 · ${b.entryStatus}`,
+    url: b.url,
+    keywords: `${b.name} ${b.alias} ${b.slug} 品牌口碑`,
+  })),
+  ...topicPages.map((t) => ({
+    type: t.category,
+    title: t.h1,
+    subtitle: t.description,
+    url: t.url,
+    keywords: `${t.h1} ${t.category} ${t.mainQuestion}`,
+  })),
+  {
+    type: '工具与披露',
+    title: `${brands.length}家品牌横向对比`,
+    subtitle: '最多同时对比4家机场品牌的条款与历史价格',
+    url: '/compare/',
+    keywords: '品牌对比 服务对比',
+  },
+  {
+    type: '工具与披露',
+    title: `${plans.length}条历史套餐筛选`,
+    subtitle: '按品牌、计费周期、预算与口径筛选历史套餐',
+    url: '/compare/plans/',
+    keywords: '套餐对比 价格筛选 月付 年付',
+  },
+  {
+    type: '工具与披露',
+    title: '推广披露与利益关系说明',
+    subtitle: '说明委托方推广链接、佣金机制与独立研究边界',
+    url: '/disclosure/',
+    keywords: '推广披露 佣金 利益关系',
+  },
+  {
+    type: '工具与披露',
+    title: '评价更正与资料纠错',
+    subtitle: '发现价格或入口状态有误时的纠错说明与更正记录',
+    url: '/corrections/',
+    keywords: '纠错 更正 错误报告',
+  },
+];
+---
+
+<BaseLayout
+  title="全站搜索｜机场口碑"
+  description={`搜索${brands.length}家机场品牌名称、英文别名、历史套餐及口碑研究专题。`}
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container">
+      <div class="crystal-card search-box-card">
+        <span class="badge badge-crystal">本地即时索引</span>
+        <h1 style="margin-top: 8px;">全站搜索与品牌名称联想</h1>
+        <p style="color: var(--text-muted);">
+          支持搜索品牌中英文名称（如「灵动云」「FlashLeap」「V2云」）、口碑评价、风险核验与购买清单专题。支持键盘上下键选择结果。
+        </p>
+
+        <div class="search-input-wrap" role="combobox" aria-expanded="false" aria-owns="search-results-list">
+          <label for="site-search-input" class="sr-only">输入搜索关键词</label>
+          <input
+            id="site-search-input"
+            type="search"
+            placeholder="输入品牌名、别名或主题关键词（例如：灵动云、年付、退款、AI）..."
+            autocomplete="off"
+          />
+          <button type="button" id="search-clear-btn" class="btn btn-secondary btn-sm" hidden>清除</button>
+        </div>
+
+        <div id="search-status" class="search-status" aria-live="polite"></div>
+
+        <ul id="search-results-list" class="search-results" role="listbox"></ul>
+
+        <div id="search-empty" class="search-empty" hidden>
+          <strong>未找到匹配内容</strong>
+          <p>请尝试更换关键词（如品牌简称、月付、年付、客服、隐私等），或直接浏览 <a href="/brands/">{brands.length} 家品牌目录</a>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ searchIndex }}>
+  const input = document.getElementById('site-search-input');
+  const clearBtn = document.getElementById('search-clear-btn');
+  const listEl = document.getElementById('search-results-list');
+  const statusEl = document.getElementById('search-status');
+  const emptyEl = document.getElementById('search-empty');
+  let activeIdx = -1;
+  let currentMatches = [];
+
+  function renderResults(query) {
+    const q = query.trim().toLowerCase();
+    clearBtn.hidden = q.length === 0;
+
+    if (!q) {
+      currentMatches = searchIndex.slice(0, 12);
+      statusEl.textContent = `输入关键词即时筛选（当前展示前 ${currentMatches.length} 条热门索引，共 ${searchIndex.length} 条）`;
+    } else {
+      currentMatches = searchIndex.filter(
+        (item) =>
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.keywords.toLowerCase().includes(q)
+      );
+      statusEl.textContent = `找到 ${currentMatches.length} 条与「${query}」相关的结果`;
+    }
+
+    activeIdx = -1;
+    emptyEl.hidden = currentMatches.length > 0;
+
+    listEl.innerHTML = currentMatches
+      .map(
+        (item, idx) => `
+        <li role="option" data-idx="${idx}" aria-selected="false">
+          <a href="${item.url}" class="search-result-link">
+            <span class="badge badge-crystal">${item.type}</span>
+            <strong>${item.title}</strong>
+            <small>${item.subtitle}</small>
+          </a>
+        </li>
+      `
+      )
+      .join('');
+  }
+
+  function updateActive() {
+    const items = listEl.querySelectorAll('li');
+    items.forEach((li, i) => {
+      const isAct = i === activeIdx;
+      li.setAttribute('aria-selected', String(isAct));
+      li.classList.toggle('is-active', isAct);
+      if (isAct) {
+        li.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  input.addEventListener('input', () => renderResults(input.value));
+  input.addEventListener('keydown', (e) => {
+    const items = listEl.querySelectorAll('li');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (items.length > 0) {
+        activeIdx = (activeIdx + 1) % items.length;
+        updateActive();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (items.length > 0) {
+        activeIdx = (activeIdx - 1 + items.length) % items.length;
+        updateActive();
+      }
+    } else if (e.key === 'Enter' && activeIdx >= 0 && items[activeIdx]) {
+      e.preventDefault();
+      const link = items[activeIdx].querySelector('a');
+      if (link) window.location.href = link.getAttribute('href');
+    } else if (e.key === 'Escape') {
+      input.value = '';
+      renderResults('');
+    }
+  });
+
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    renderResults('');
+    input.focus();
+  });
+
+  // Read ?q= query param if present
+  const params = new URLSearchParams(window.location.search);
+  const initialQ = params.get('q') || '';
+  input.value = initialQ;
+  renderResults(initialQ);
+</script>
+
+<style>
+  .search-box-card {
+    padding: 28px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .search-input-wrap {
+    display: flex;
+    gap: 10px;
+    margin: 18px 0 12px;
+  }
+  .search-input-wrap input {
+    flex: 1;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 2px solid var(--crystal-border);
+    border-radius: 12px;
+    font-size: 1rem;
+    background: #FFFFFF;
+  }
+  .search-input-wrap input:focus {
+    border-color: var(--crystal-primary);
+    outline: none;
+  }
+  .search-status {
+    font-size: 0.88rem;
+    color: var(--text-subtle);
+    margin-bottom: 14px;
+  }
+  .search-results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .search-results li.is-active .search-result-link {
+    border-color: var(--crystal-primary);
+    background: var(--crystal-bg-soft);
+  }
+  .search-result-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--crystal-border);
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--text-main);
+    text-decoration: none;
+  }
+  .search-result-link:hover {
+    border-color: var(--crystal-primary);
+    background: var(--crystal-bg);
+    text-decoration: none;
+  }
+  .search-result-link strong {
+    font-size: 1.02rem;
+    color: var(--crystal-heading);
+  }
+  .search-result-link small {
+    color: var(--text-muted);
+    font-size: 0.86rem;
+  }
+  .search-empty {
+    padding: 24px;
+    text-align: center;
+    background: var(--crystal-bg);
+    border: 1px dashed var(--crystal-border);
+    border-radius: 12px;
+  }
+</style>

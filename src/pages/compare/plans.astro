@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+import plans from '../../data/plans.json';
+
+const title = `机场套餐价值分析：${plans.length}条历史价格与条件筛选｜机场口碑`;
+const description = `筛选与对比${brands.length}家机场品牌的${plans.length}条历史套餐记录，支持按品牌、计费周期、预算上限筛选，严格区分月付实收、年付折月与冲突口径。`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/compare/plans/"
+  schemaType="Article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌对比', url: '/compare/' },
+    { name: '套餐价值筛选', url: '/compare/plans/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/compare/">品牌对比</a>
+        <span>/</span>
+        <span aria-current="page">套餐价值分析（{plans.length}条历史记录）</span>
+      </nav>
+
+      <div class="section-header">
+        <div>
+          <span class="badge badge-bench">Benchmark PRO 套餐数据库</span>
+          <h1 style="margin-top: 8px;">机场套餐价值分析：历史价格、流量及服务条件</h1>
+          <p>
+            完整收录 {brands.length} 家品牌共 {plans.length} 条历史价格记录（含冲突版本，不等于本日在售套餐）。存在口径冲突的档位明确标出，不强行计算每 GB 成本。
+          </p>
+        </div>
+      </div>
+
+      <div class="crystal-card filter-panel">
+        <div class="filter-grid">
+          <div>
+            <label for="filter-brand">筛选品牌</label>
+            <select id="filter-brand">
+              <option value="all">全部 {brands.length} 家品牌</option>
+              {brands.map((b) => (
+                <option value={b.slug}>{b.name}（{b.planCount}条）</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-cycle">计费周期</label>
+            <select id="filter-cycle">
+              <option value="all">全部周期</option>
+              <option value="月付">月付</option>
+              <option value="季付">季付</option>
+              <option value="半年付">半年付</option>
+              <option value="年付">年付</option>
+              <option value="两年付">两年付</option>
+              <option value="三年付">三年付</option>
+              <option value="一次性">一次性</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-max-price">整期价格上限（人民币）</label>
+            <input id="filter-max-price" type="number" min="0" placeholder="例如：100" />
+          </div>
+
+          <div>
+            <label for="filter-conflict">口径状态</label>
+            <select id="filter-conflict">
+              <option value="all">全部记录</option>
+              <option value="clean">仅口径明确记录</option>
+              <option value="conflict">仅含口径冲突记录</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-footer">
+          <span id="filter-count" style="font-weight: 600; color: var(--crystal-heading);">
+            当前显示：{plans.length} / {plans.length} 条历史记录
+          </span>
+          <button type="button" id="filter-reset" class="btn btn-secondary btn-sm">重置筛选</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top: 20px;">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>整期参考价</th>
+              <th>周期</th>
+              <th>标注额度</th>
+              <th>折合月费</th>
+              <th>理论每 GB</th>
+            </tr>
+          </thead>
+          <tbody id="plans-tbody">
+            {plans.map((p) => (
+              <tr
+                data-brand={p.brandSlug}
+                data-cycle={p.cycle}
+                data-price={p.priceCny ?? 999999}
+                data-conflict={p.hasConflict ? '1' : '0'}
+              >
+                <td><a href={`/brands/${p.brandSlug}/`}><strong>{p.brandName}</strong></a></td>
+                <td>{p.planName}</td>
+                <td>{p.priceRaw}</td>
+                <td>{p.cycle}</td>
+                <td>{p.quotaRaw}</td>
+                <td>{p.monthlyEquivRaw}</td>
+                <td>{p.perGbRaw}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const brandSel = document.getElementById('filter-brand');
+  const cycleSel = document.getElementById('filter-cycle');
+  const maxPriceInput = document.getElementById('filter-max-price');
+  const conflictSel = document.getElementById('filter-conflict');
+  const resetBtn = document.getElementById('filter-reset');
+  const countEl = document.getElementById('filter-count');
+  const rows = Array.from(document.querySelectorAll('#plans-tbody tr'));
+
+  function applyFilter() {
+    const bVal = brandSel.value;
+    const cVal = cycleSel.value;
+    const pMax = maxPriceInput.value ? parseFloat(maxPriceInput.value) : Infinity;
+    const cfVal = conflictSel.value;
+
+    let visible = 0;
+    rows.forEach((tr) => {
+      const matchBrand = bVal === 'all' || tr.dataset.brand === bVal;
+      const matchCycle = cVal === 'all' || tr.dataset.cycle === cVal;
+      const matchPrice = parseFloat(tr.dataset.price || '0') <= pMax;
+      const matchConflict =
+        cfVal === 'all' ||
+        (cfVal === 'clean' && tr.dataset.conflict === '0') ||
+        (cfVal === 'conflict' && tr.dataset.conflict === '1');
+
+      const show = matchBrand && matchCycle && matchPrice && matchConflict;
+      tr.hidden = !show;
+      if (show) visible++;
+    });
+
+    if (countEl) {
+      countEl.textContent = `当前显示：${visible} / ${rows.length} 条历史记录`;
+    }
+  }
+
+  [brandSel, cycleSel, maxPriceInput, conflictSel].forEach((el) => {
+    el && el.addEventListener('input', applyFilter);
+    el && el.addEventListener('change', applyFilter);
+  });
+
+  resetBtn &&
+    resetBtn.addEventListener('click', () => {
+      brandSel.value = 'all';
+      cycleSel.value = 'all';
+      maxPriceInput.value = '';
+      conflictSel.value = 'all';
+      applyFilter();
+    });
+</script>
+
+<style>
+  .filter-panel {
+    padding: 20px;
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .filter-grid label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--crystal-heading);
+    margin-bottom: 6px;
+  }
+  .filter-grid select,
+  .filter-grid input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--crystal-border);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    background: #FFFFFF;
+  }
+  .filter-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--crystal-bg-soft);
+  }
+  @media (max-width: 900px) {
+    .filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 540px) {
+    .filter-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

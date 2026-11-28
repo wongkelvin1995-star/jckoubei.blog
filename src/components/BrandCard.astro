@@ -1,0 +1,583 @@
+---
+import speedData from '../data/speed-tests.json';
+
+interface BrandCardData {
+  order: number;
+  editorRank: string;
+  name: string;
+  alias: string;
+  slug: string;
+  url: string;
+  planCount: number;
+  cardSummary: string;
+  minPriceDisplay: string;
+  reputationHighlight: string;
+  targetAudience: string;
+  advantageTags: string[];
+}
+
+interface Props {
+  brand: BrandCardData;
+  showFavorite?: boolean;
+}
+
+const { brand, showFavorite = false } = Astro.props;
+const monogram = brand.name.replace(/（.*?）/g, '').slice(0, 2);
+
+const brandSpeed = (speedData.brands as Record<string, any>)[brand.slug] || null;
+const initialNode = brandSpeed?.nodes?.[0] || {
+  flag: '🌐',
+  nodeName: '未配置授权测试节点',
+  downloadMbps: '暂无检测记录',
+  latencyMs: '暂无检测记录',
+  status: 'none',
+  statusText: '暂无检测记录',
+  testedAt: '暂无检测记录',
+};
+
+const dotClassMap: Record<string, string> = {
+  normal: 'dot-green',
+  high_latency: 'dot-orange',
+  failed: 'dot-red',
+  testing: 'dot-blue',
+  none: 'dot-gray',
+};
+---
+
+<article class="bcard">
+  <!-- 顶部区 -->
+  <div class="bcard-top">
+    <span class="bcard-order">展示 #{brand.editorRank}</span>
+    <span class="bcard-pill-gold">品牌口碑速览</span>
+  </div>
+
+  <!-- 品牌主信息区 -->
+  <div class="bcard-main">
+    <div class="bcard-avatar" aria-hidden="true">
+      <span>{monogram}</span>
+    </div>
+    <div class="bcard-identity">
+      <h3 class="bcard-name">
+        <a href={brand.url}>{brand.name}</a>
+      </h3>
+      {brand.alias && <p class="bcard-alias">{brand.alias}</p>}
+      <span class="bcard-underline" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <p class="bcard-summary">{brand.cardSummary}</p>
+
+  <!-- 中部 4 格数据区 -->
+  <div class="bcard-metrics">
+    <div class="metric-cell metric-price">
+      <span class="metric-label">最低价格</span>
+      <strong class="metric-value">{brand.minPriceDisplay}</strong>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-label">历史记录</span>
+      <strong class="metric-value">{brand.planCount} 条</strong>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-label">口碑亮点</span>
+      <strong class="metric-value">{brand.reputationHighlight}</strong>
+    </div>
+    <div class="metric-cell">
+      <span class="metric-label">适合人群</span>
+      <strong class="metric-value">{brand.targetAudience}</strong>
+    </div>
+  </div>
+
+  <!-- 轻量化节点测速与网络状态模块 -->
+  <div
+    class="speed-box"
+    data-slug={brand.slug}
+    data-nodes={brandSpeed ? JSON.stringify(brandSpeed.nodes) : '[]'}
+    data-has-api="false"
+  >
+    <div class="speed-head">
+      <div class="speed-node">
+        <span class:list={['status-dot', dotClassMap[initialNode.status] || 'dot-gray']} data-role="dot" aria-hidden="true"></span>
+        <span class="node-flag" data-role="flag" aria-hidden="true">{initialNode.flag}</span>
+        <strong class="node-name" data-role="node">{initialNode.nodeName}</strong>
+      </div>
+      <button type="button" class="retest-btn" data-role="retest" aria-label={`重新检测 ${brand.name} 节点`}>
+        <span class="retest-icon" aria-hidden="true">↻</span>
+        <span>重新检测</span>
+      </button>
+    </div>
+
+    <div class="speed-values">
+      <div class="speed-col">
+        <span class="speed-label">下载速度</span>
+        <strong class="speed-mbps" data-role="mbps">{initialNode.downloadMbps}</strong>
+      </div>
+      <div class="speed-col">
+        <span class="speed-label">网络延迟</span>
+        <strong class="speed-ms" data-role="ms">{initialNode.latencyMs}</strong>
+      </div>
+      <div class="speed-col">
+        <span class="speed-label">连接状态</span>
+        <strong class="speed-status-text" data-role="status-text">{initialNode.statusText}</strong>
+      </div>
+    </div>
+
+    <div class="speed-foot">
+      <span data-role="tested-at">检测时间：{initialNode.testedAt}</span>
+    </div>
+  </div>
+
+  <!-- 优势标签区 -->
+  <div class="bcard-advantages">
+    <span class="adv-label">优势：</span>
+    <div class="adv-tags">
+      {brand.advantageTags.map((tag) => (
+        <span class="adv-pill">{tag}</span>
+      ))}
+    </div>
+  </div>
+
+  <!-- 底部按钮区 -->
+  <div class="bcard-actions">
+    <a href={brand.url} class="btn btn-primary bcard-cta">查看详情</a>
+    {showFavorite && (
+      <button
+        type="button"
+        class="btn btn-secondary fav-toggle-btn"
+        data-slug={brand.slug}
+        data-name={brand.name}
+        aria-pressed="false"
+      >
+        ☆ 收藏
+      </button>
+    )}
+  </div>
+</article>
+
+<script>
+  const CACHE_TTL_MS = 5 * 60 * 1000;
+  const dotClassMap = {
+    normal: 'dot-green',
+    high_latency: 'dot-orange',
+    failed: 'dot-red',
+    testing: 'dot-blue',
+    none: 'dot-gray',
+  };
+
+  function applyNodeToBox(box, node) {
+    const dot = box.querySelector('[data-role="dot"]');
+    const flag = box.querySelector('[data-role="flag"]');
+    const nodeEl = box.querySelector('[data-role="node"]');
+    const mbpsEl = box.querySelector('[data-role="mbps"]');
+    const msEl = box.querySelector('[data-role="ms"]');
+    const statusEl = box.querySelector('[data-role="status-text"]');
+    const testedEl = box.querySelector('[data-role="tested-at"]');
+
+    if (dot) {
+      dot.className = 'status-dot ' + (dotClassMap[node.status] || 'dot-gray');
+    }
+    if (flag) flag.textContent = node.flag || '🌐';
+    if (nodeEl) nodeEl.textContent = node.nodeName;
+    if (mbpsEl) mbpsEl.textContent = node.downloadMbps;
+    if (msEl) msEl.textContent = node.latencyMs;
+    if (statusEl) statusEl.textContent = node.statusText;
+    if (testedEl) testedEl.textContent = '检测时间：' + node.testedAt;
+  }
+
+  document.querySelectorAll('.speed-box').forEach((box) => {
+    const slug = box.getAttribute('data-slug');
+    const nodes = JSON.parse(box.getAttribute('data-nodes') || '[]');
+    const cacheKey = `jckoubei_speed_${slug}`;
+
+    // Restore 5-minute cached node selection if valid
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (cached && Date.now() - cached.savedAt < CACHE_TTL_MS && cached.node) {
+          applyNodeToBox(box, cached.node);
+        }
+      }
+    } catch {}
+
+    const btn = box.querySelector('[data-role="retest"]');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+
+      const dot = box.querySelector('[data-role="dot"]');
+      const statusEl = box.querySelector('[data-role="status-text"]');
+      if (dot) dot.className = 'status-dot dot-blue';
+      if (statusEl) statusEl.textContent = '正在检测';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.classList.remove('is-loading');
+
+        if (nodes.length > 0) {
+          // Pick a different verified historical node from this brand's real records
+          const currentNodeName = box.querySelector('[data-role="node"]')?.textContent;
+          const pool = nodes.length > 1 ? nodes.filter((n) => n.nodeName !== currentNodeName) : nodes;
+          const nextNode = pool[Math.floor(Math.random() * pool.length)];
+          applyNodeToBox(box, nextNode);
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), node: nextNode }));
+          } catch {}
+          window.showToast && window.showToast('未接入实时测速接口，已切换展示真实历史外部记录');
+        } else {
+          const emptyNode = {
+            flag: '🌐',
+            nodeName: '未配置授权测试节点',
+            downloadMbps: '暂无检测记录',
+            latencyMs: '暂无检测记录',
+            status: 'none',
+            statusText: '暂无检测记录',
+            testedAt: '暂无检测记录',
+          };
+          applyNodeToBox(box, emptyNode);
+          window.showToast && window.showToast('该品牌暂未配置实时测速接口，显示「暂无检测记录」');
+        }
+      }, 450);
+    });
+  });
+</script>
+
+<style>
+  .bcard {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 100%);
+    border: 1px solid #D7E5FA;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px -10px rgba(45, 108, 255, 0.14), 0 2px 6px rgba(21, 37, 63, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .bcard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px -12px rgba(45, 108, 255, 0.22), 0 4px 12px rgba(21, 37, 63, 0.06);
+    border-color: #93B8FF;
+  }
+
+  .bcard-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bcard-order {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-subtle);
+  }
+
+  .bcard-pill-gold {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #FFF7E6, #FFEDD5);
+    color: #9A4A00;
+    border: 1px solid #FCD9A8;
+    white-space: nowrap;
+  }
+
+  .bcard-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .bcard-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #EAF2FF, #D8E8FF);
+    border: 1px solid #C3DBFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #1E54D7;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+  }
+
+  .bcard-identity {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .bcard-name {
+    margin: 0;
+    font-size: 1.22rem;
+    line-height: 1.25;
+  }
+
+  .bcard-name a {
+    color: var(--crystal-heading);
+    text-decoration: none;
+  }
+
+  .bcard-name a:hover {
+    color: var(--btn-primary-bg);
+  }
+
+  .bcard-alias {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bcard-underline {
+    display: block;
+    width: 32px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2D6CFF, #62D8FF);
+    margin-top: 6px;
+  }
+
+  .bcard-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .bcard-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .metric-cell {
+    background: #F1F6FD;
+    border: 1px solid #DCE8FA;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-subtle);
+    font-weight: 600;
+  }
+
+  .metric-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--crystal-heading);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .metric-price {
+    background: linear-gradient(135deg, #1E54D7 0%, #3A7BFF 100%);
+    border-color: #1E54D7;
+    box-shadow: 0 6px 14px -6px rgba(30, 84, 215, 0.45);
+  }
+
+  .metric-price .metric-label {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .metric-price .metric-value {
+    color: #FFFFFF;
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+
+  /* Lightweight Node Speed Box */
+  .speed-box {
+    background: #EFF6FF;
+    border: 1px solid #CFE0FA;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .speed-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .speed-node {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background-color: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
+  .dot-orange { background-color: #EA580C; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16); }
+  .dot-red { background-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
+  .dot-blue { background-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22); }
+  .dot-gray { background-color: #94A3B8; }
+
+  .node-flag {
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .node-name {
+    font-size: 0.8rem;
+    color: var(--crystal-heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .retest-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    min-height: 28px;
+    border-radius: 8px;
+    border: 1px solid #BFD6FA;
+    background: #FFFFFF;
+    color: #1E54D7;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .retest-btn:hover {
+    background: #E5EFFF;
+  }
+
+  .retest-btn.is-loading .retest-icon {
+    display: inline-block;
+    animation: spinBrief 0.6s linear infinite;
+  }
+
+  @keyframes spinBrief {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .speed-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .speed-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .speed-label {
+    font-size: 0.7rem;
+    color: var(--text-subtle);
+  }
+
+  .speed-mbps {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #1E54D7;
+  }
+
+  .speed-ms,
+  .speed-status-text {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--crystal-heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .speed-foot {
+    font-size: 0.72rem;
+    color: var(--text-subtle);
+    border-top: 1px solid #DCE9FC;
+    padding-top: 5px;
+  }
+
+  .bcard-advantages {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .adv-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-top: 4px;
+  }
+
+  .adv-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .adv-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #EBF3FF;
+    color: #1A4BB8;
+    border: 1px solid #CFE0FF;
+    white-space: nowrap;
+  }
+
+  .bcard-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+
+  .bcard-cta {
+    flex: 1;
+    width: 100%;
+    font-size: 0.95rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #1E54D7, #2D6CFF);
+    border-color: #1E54D7;
+  }
+
+  .bcard-cta:hover {
+    background: linear-gradient(135deg, #1744B5, #1E54D7);
+  }
+</style>

@@ -1,0 +1,709 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CrystalVisual from '../components/CrystalVisual.astro';
+import BrandCard from '../components/BrandCard.astro';
+import brands from '../data/brands.json';
+import plans from '../data/plans.json';
+import feedback from '../data/feedback.json';
+import { homepageFaqs } from '../data/faqs';
+
+const title = '机场口碑｜34家机场评价、品牌信誉与购买风险研究';
+const description =
+  '机场口碑汇集34家机场品牌核心资料，围绕套餐、服务条款、公开用户反馈、客服售后与风险核验提供选购参考，区分历史报价、编辑分析和可核验证据。';
+
+const featuredPlans = plans.slice(0, 8);
+const readingArticles = [
+  {
+    title: '如何识别可信机场评价？来源、样本与利益关系',
+    url: '/reviews/guide/',
+    tag: '评价方法',
+    date: '2026-11-27',
+    summary: '拆解公开评价的常见失真原因，从发布时间、具体情境、转载去重与推广披露四个维度建立核验标准。',
+  },
+  {
+    title: '机场购买前核验清单：从试用到续费',
+    url: '/recommendations/buying-checklist/',
+    tag: '购买核验',
+    date: '2026-11-27',
+    summary: '整理下单前必查的 8 项核心条款：流量重置口径、设备并发限制、退款条件与低价年付风险边界。',
+  },
+  {
+    title: '机场跑路与服务中断：风险信号及核验方法',
+    url: '/risk/continuity/',
+    tag: '风险研究',
+    date: '2026-11-27',
+    summary: '区分单次线路波动与实质服务中断，说明如何核验域名状态、多来源公告与长期订阅的止损策略。',
+  },
+  {
+    title: '机场年付与低价套餐风险：预算及付款核验',
+    url: '/risk/annual/',
+    tag: '套餐分析',
+    date: '2026-11-27',
+    summary: '解释为何“折合月费低”不等于总成本更低，并对比月付试错与长周期预付的风险差异。',
+  },
+];
+
+const scenarios = [
+  {
+    title: '办公与学习',
+    url: '/experience/work/',
+    known: '需关注跨区访问稳定性、并发设备数与白天工作时段可用率。',
+    unknown: `${brands.length}家品牌本轮均未进行企业级多日丢包与视频会议实测。`,
+  },
+  {
+    title: 'AI 工具使用',
+    url: '/experience/ai/',
+    known: '受出口 IP 归属、风控策略与账号地区政策多重影响，不可一概而论。',
+    unknown: '本轮未对 ChatGPT、Claude、Gemini 进行实际登录与请求验证。',
+  },
+  {
+    title: '流媒体播放',
+    url: '/experience/video/',
+    known: '首页可打开不等于支持 4K 或特定地区片库，需月付实测验证。',
+    unknown: `${brands.length}家品牌均无本轮播放码率与解锁地区片库实测记录。`,
+  },
+  {
+    title: '游戏与大流量',
+    url: '/experience/devices/',
+    known: '高容量套餐适合大文件传输，实时游戏更依赖延迟、抖动与 UDP 支持。',
+    unknown: '无本轮游戏内丢包、NAT 类型或 Steam 下载实测数据。',
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/"
+  schemaType="WebSite"
+  faqItems={homepageFaqs.map((f) => ({ question: f.question, answer: f.answer }))}
+>
+  <!-- 1 & 2. Hero 首屏 (Crystal ULTIMATE) -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badges">
+          <span class="badge badge-crystal">Crystal ULTIMATE × Benchmark PRO</span>
+          <span class="badge badge-neutral">资料整理日：2026-11-28</span>
+        </div>
+        <h1>2026 机场口碑｜机场真实评价、品牌信誉与选购参考</h1>
+        <p class="hero-subtitle">
+          从品牌口碑、用户反馈到套餐价值与服务风险，建立更透明的机场选购参考体系。
+        </p>
+        <p class="hero-intro">
+          机场口碑（jckoubei.blog）专注于机场品牌口碑、服务评价、用户体验研究及购买风险分析。围绕品牌信誉、价格、网络稳定性、设备兼容、客服响应与长期订阅体验建立结构化研究体系，展示资料来源、反馈日期及局限，帮助用户理解服务条件。区分真实反馈、品牌声明、公开资料和编辑分析；不以缺乏依据的评分代替事实。通过品牌档案、套餐对比、反馈研究与购买检查清单帮助用户作出理性判断。
+        </p>
+        <div class="hero-cta">
+          <a href="/brands/" class="btn btn-primary">浏览品牌口碑</a>
+          <a href="/reviews/" class="btn btn-secondary">查看评价与反馈</a>
+          <a href="/recommendations/buying-checklist/" class="btn btn-secondary">购买前检查</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <CrystalVisual brandCount={brands.length} planCount={plans.length} updatedDate="2026-11-28" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 信息概览 -->
+  <section class="overview-strip">
+    <div class="container">
+      <div class="overview-grid">
+        <div class="overview-item">
+          <span class="overview-num">{brands.length} 家</span>
+          <span class="overview-label">收录机场品牌档案</span>
+          <small>按编辑指定展示顺序排列，非实测榜</small>
+        </div>
+        <div class="overview-item">
+          <span class="overview-num">{plans.length} 条</span>
+          <span class="overview-label">历史套餐价格记录</span>
+          <small>含历史版本与口径冲突标注，非实时报价</small>
+        </div>
+        <div class="overview-item">
+          <span class="overview-num">{feedback.approvedCount} 条</span>
+          <span class="overview-label">已核验一手用户反馈</span>
+          <small>证据不足时如实标示“暂无”，不虚构好评</small>
+        </div>
+        <div class="overview-item">
+          <span class="overview-num">2026-11-28</span>
+          <span class="overview-label">最近资料检索基准日</span>
+          <small>34家品牌母档与推广披露已同步</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 品牌口碑矩阵 (34家全部显示) -->
+  <section class="section" id="brand-matrix">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge badge-crystal">Crystal ULTIMATE 品牌矩阵</span>
+          <h2 style="margin-top: 8px;">{brands.length} 家机场品牌口碑档案</h2>
+          <p>
+            按档案编号顺排（#1–#34），编号仅用于档案管理，不代表速度、稳定性或服务质量排名。部分历史资料存在版本差异，以品牌最新公布信息为准。点击卡片进入各品牌独立研究页面查看客服售后、退款条款与购买风险核验。
+          </p>
+        </div>
+        <a href="/brands/" class="btn btn-secondary btn-sm">查看完整品牌目录 →</a>
+      </div>
+
+      <div class="grid-3">
+        {brands.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 四大研究模块 -->
+  <section class="section section-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>四大核心研究模块</h2>
+          <p>围绕口碑、服务、体验与套餐价格建立结构化研究框架，区分公开资料、编辑分析与待核验项。</p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <a href="/brands/" class="crystal-card module-card">
+          <span class="badge badge-crystal">01 · 品牌信誉</span>
+          <h3>品牌口碑与身份核验</h3>
+          <p>汇总 {brands.length} 家品牌的基础档案、审核状态、运营历史边界及历史变更记录。</p>
+        </a>
+        <a href="/service/" class="crystal-card module-card">
+          <span class="badge badge-bench">02 · 服务评价</span>
+          <h3>客服、条款与透明度</h3>
+          <p>核查退款政策、续费规则、设备并发口径与工单售后支持渠道的公开完整度。</p>
+        </a>
+        <a href="/experience/" class="crystal-card module-card">
+          <span class="badge badge-crystal">03 · 用户体验</span>
+          <h3>多场景条件与限制</h3>
+          <p>针对办公、AI、流媒体、多设备与长期订阅场景，拆解已知条件与常见使用误区。</p>
+        </a>
+        <a href="/compare/plans/" class="crystal-card module-card">
+          <span class="badge badge-bench">04 · 套餐价值</span>
+          <h3>历史价格与单位成本</h3>
+          <p>保留 {plans.length} 条历史报价，清晰区分月付实收、年付折月与一次性总量包的计算口径。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 六维评估中心 + 2 独立维度 (Benchmark PRO) -->
+  <section class="section section-bench">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge badge-bench">Benchmark PRO 评估体系</span>
+          <h2 style="margin-top: 8px;">6+2 维品牌评估中心</h2>
+          <p>
+            遵循「未知不记为零分，也不记为满分」原则。在未取得同口径多日实测与一手样本前，各项性能维度统一标明未测试/未核验边界。
+          </p>
+        </div>
+        <a href="/methodology/" class="btn btn-secondary btn-sm">查看证据分级标准 →</a>
+      </div>
+
+      <div class="grid-4">
+        <div class="bench-card dim-card">
+          <h3>1. 连接稳定性</h3>
+          <span class="badge badge-warn">未独立实测</span>
+          <p>需中国时间 20:00–23:00 晚高峰与非高峰同设备连续多日比对，当前仅少数品牌含单次外部记录。</p>
+          <a href="/service/stability/">查看稳定性评价方法 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>2. 速度表现</h3>
+          <span class="badge badge-warn">未独立实测</span>
+          <p>测速需注明运营商、工具、节点与丢包率；单次外部测速不代表所有节点及当前带宽表现。</p>
+          <a href="/methodology/">了解测速证据标准 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>3. 套餐价值</h3>
+          <span class="badge badge-bench">已整理 {plans.length} 条历史记录</span>
+          <p>支持按月付、季付、年付及一次性总量包横向对比，冲突口径已明确标出且不强行折算。</p>
+          <a href="/compare/plans/">进入套餐价值对比 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>4. 设备适配</h3>
+          <span class="badge badge-neutral">部分第三方资料</span>
+          <p>区分官方客户端与通用订阅格式（如 Clash/Shadowrocket），未取得官方完整清单前不作保证。</p>
+          <a href="/experience/devices/">查看多设备兼容研究 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>5. 流媒体体验</h3>
+          <span class="badge badge-warn">未登录播放验证</span>
+          <p>Netflix/Disney+/YouTube 解锁受地区 IP 与账号政策影响，建议先以小额月付实测。</p>
+          <a href="/experience/video/">查看流媒体限制说明 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>6. AI 工具适配</h3>
+          <span class="badge badge-warn">未登录请求验证</span>
+          <p>ChatGPT/Claude/Gemini 对出口 IP 纯净度要求较高，网页连通不等同于 API 或完整功能可用。</p>
+          <a href="/experience/ai/">查看 AI 使用条件分析 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>7. 客服与售后（独立维度）</h3>
+          <span class="badge badge-neutral">待核验官方渠道</span>
+          <p>本轮公开入口多为线路检测页，暂未取得完整工单响应时效与可执行的退款流程原文。</p>
+          <a href="/service/support/">查看客服售后研究 →</a>
+        </div>
+        <div class="bench-card dim-card">
+          <h3>8. 运营历史（独立维度）</h3>
+          <span class="badge badge-neutral">资料日期 2026-10/11</span>
+          <p>未取得企业注册文件或首次营业官方公告，资料收录日期不等同于品牌实际创立年份。</p>
+          <a href="/service/history/">了解运营历史核验 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 & 8. 用户反馈中心 & 客服与售后研究 -->
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        <div class="crystal-card info-panel">
+          <span class="badge badge-crystal">用户反馈中心</span>
+          <h2 style="margin-top: 10px;">可核验用户反馈与投稿机制</h2>
+          <div class="empty-state">
+            <strong>暂无可核验的一手用户反馈（当前已批准：{feedback.approvedCount} 条）</strong>
+            <p>
+              本轮收录的 {brands.length} 份母档资料主要来自公开价目整理与部分外部测评，尚无经本站独立核验的付费用户长期反馈样本。我们坚持不编造虚假好评、星级或头像。
+            </p>
+          </div>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">
+            所有反馈须注明品牌、套餐周期、使用日期与具体场景，并脱敏账号及订阅 token 后经人工审核方能展示。
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/reviews/" class="btn btn-primary btn-sm">查看评价与证据中心</a>
+            <a href="/feedback/" class="btn btn-secondary btn-sm">了解反馈投稿规范</a>
+          </div>
+        </div>
+
+        <div class="bench-card info-panel">
+          <span class="badge badge-bench">客服与售后研究</span>
+          <h2 style="margin-top: 10px;">退款、响应与服务条款核验</h2>
+          <p style="color: var(--text-muted);">
+            判断一家机场是否适合长期使用，客服与售后往往比宣传带宽更关键。目前 {brands.length} 家品牌的公开入口多处于线路检测或未登录状态，下单前建议重点核对以下四项：
+          </p>
+          <ul class="check-list">
+            <li><strong>响应渠道</strong>：面板内是否提供工单系统或有效维护公告入口。</li>
+            <li><strong>退款条件</strong>：是否支持退款、退款时限、是否扣除已用流量及手续费。</li>
+            <li><strong>升级与降档</strong>：变更套餐是否支持余额折算，是否重置到期时间。</li>
+            <li><strong>品牌回应</strong>：面对用户投诉或口径冲突时是否有公开说明与更正记录。</li>
+          </ul>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+            <a href="/service/support/" class="btn btn-primary btn-sm">查看售后评价研究</a>
+            <a href="/service/terms/" class="btn btn-secondary btn-sm">服务条款核验指南</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 套餐对比预览 -->
+  <section class="section section-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge badge-bench">Benchmark PRO 套餐数据</span>
+          <h2 style="margin-top: 8px;">历史套餐价格与口径对比预览</h2>
+          <p>
+            以下摘录部分品牌的历史价格记录作为口径示例。存在口径冲突的档位不强行计算每 GB 成本，避免误导决策。
+          </p>
+        </div>
+        <a href="/compare/plans/" class="btn btn-primary btn-sm">筛选全部 {plans.length} 条套餐 →</a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>整期参考价</th>
+              <th>计费周期</th>
+              <th>标注额度</th>
+              <th>折合月费</th>
+              <th>理论每 GB</th>
+            </tr>
+          </thead>
+          <tbody>
+            {featuredPlans.map((p) => (
+              <tr>
+                <td><a href={`/brands/${p.brandSlug}/`}><strong>{p.brandName}</strong></a></td>
+                <td>{p.planName}</td>
+                <td>{p.priceRaw}</td>
+                <td>{p.cycle}</td>
+                <td>{p.quotaRaw}</td>
+                <td>{p.monthlyEquivRaw}</td>
+                <td>
+                  {p.hasConflict ? (
+                    <span class="badge badge-warn">{p.perGbRaw}</span>
+                  ) : (
+                    p.perGbRaw
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 风险观察中心 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge badge-warn">风险预警与避坑</span>
+          <h2 style="margin-top: 8px;">购买风险观察与信号核验</h2>
+          <p>
+            本站严格区分「线索未核验」「已核验事件」「品牌回应」与「已更正」，在未取得可靠多方证据前不公开指控任何品牌跑路。
+          </p>
+        </div>
+        <a href="/risk/" class="btn btn-secondary btn-sm">进入风险评估中心 →</a>
+      </div>
+
+      <div class="grid-3">
+        <a href="/risk/continuity/" class="bench-card risk-card">
+          <span class="badge badge-warn">连续性风险</span>
+          <h3>跑路信号与服务中断核验</h3>
+          <p>单次域名打不开或节点超时不等于跑路；学习如何通过公告历史、入口状态与支付渠道变化识别高风险信号。</p>
+        </a>
+        <a href="/risk/annual/" class="bench-card risk-card">
+          <span class="badge badge-warn">预付风险</span>
+          <h3>年付、低价与一次性包风险</h3>
+          <p>长周期或“不限时”套餐一旦服务中断，预付资金往往难以追回；首次体验建议优先考虑小额月付。</p>
+        </a>
+        <a href="/risk/security/" class="bench-card risk-card">
+          <span class="badge badge-crystal">隐私与安全</span>
+          <h3>客户端来源与凭据安全</h3>
+          <p>避免下载来路不明的重打包客户端，不向任何人泄露订阅链接 URL、密码或订单完整凭据。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 & 12. 使用场景与需求推荐 -->
+  <section class="section section-bench">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>使用场景分析与按需选购引导</h2>
+          <p>明确各场景的已知条件与未验证边界，帮助您按预算、周期、流量与设备筛选候选品牌，不以返佣决定推荐顺序。</p>
+        </div>
+        <a href="/recommendations/" class="btn btn-primary btn-sm">查看按需筛选指南 →</a>
+      </div>
+
+      <div class="grid-4">
+        {scenarios.map((s) => (
+          <a href={s.url} class="crystal-card scenario-card">
+            <h3>{s.title}</h3>
+            <p class="scenario-known"><strong>已知条件：</strong>{s.known}</p>
+            <p class="scenario-unknown"><strong>未核验边界：</strong>{s.unknown}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. 阅读中心 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="badge badge-crystal">阅读中心</span>
+          <h2 style="margin-top: 8px;">原创研究与选购指南</h2>
+          <p>围绕口碑真伪识别、购买前检查清单、套餐口径对比与风险信号撰写深度研究文章。</p>
+        </div>
+        <a href="/articles/" class="btn btn-secondary btn-sm">浏览全部 24+ 篇专题 →</a>
+      </div>
+
+      <div class="grid-2">
+        {readingArticles.map((art) => (
+          <article class="crystal-card article-card">
+            <div class="article-meta">
+              <span class="badge badge-crystal">{art.tag}</span>
+              <time datetime={art.date}>{art.date}</time>
+            </div>
+            <h3><a href={art.url}>{art.title}</a></h3>
+            <p>{art.summary}</p>
+            <a href={art.url} class="article-more">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. FAQ 模块 (15条可见问答) -->
+  <section class="section section-soft" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>常见问题 FAQ（15 项核心解答）</h2>
+          <p>解答关于机场口碑、评价真伪、价格口径、风险判断及纠错流程的高频疑问。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {homepageFaqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-body">
+              <p>{faq.answer}</p>
+              <a href={faq.relatedUrl} style="font-size: 0.88rem; font-weight: 600;">
+                深入阅读：{faq.relatedLabel} →
+              </a>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-section {
+    padding: 44px 0 36px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--crystal-heading);
+    margin-bottom: 12px;
+  }
+
+  .hero-intro {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    margin-bottom: 22px;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .overview-strip {
+    padding: 16px 0 28px;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .overview-item {
+    background: #FFFFFF;
+    border: 1px solid var(--crystal-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .overview-num {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--btn-primary-bg);
+  }
+
+  .overview-label {
+    font-weight: 700;
+    color: var(--crystal-heading);
+    font-size: 0.95rem;
+  }
+
+  .overview-item small {
+    color: var(--text-subtle);
+    font-size: 0.8rem;
+  }
+
+  .brand-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .brand-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-order {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-subtle);
+  }
+
+  .brand-name {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+
+  .brand-name a {
+    color: var(--crystal-heading);
+  }
+
+  .brand-alias {
+    margin: -6px 0 0;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+  }
+
+  .brand-summary {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    margin: 0;
+    flex: 1;
+  }
+
+  .brand-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--crystal-bg-soft);
+    font-size: 0.78rem;
+  }
+
+  .brand-meta dt {
+    color: var(--text-subtle);
+  }
+
+  .brand-meta dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--crystal-heading);
+  }
+
+  .module-card,
+  .dim-card,
+  .risk-card,
+  .scenario-card,
+  .article-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .module-card h3,
+  .risk-card h3,
+  .scenario-card h3 {
+    margin: 4px 0 0;
+  }
+
+  .module-card p,
+  .dim-card p,
+  .risk-card p,
+  .article-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0;
+    flex: 1;
+  }
+
+  .dim-card a {
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .info-panel {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .empty-state {
+    background: var(--crystal-bg);
+    border: 1px dashed var(--crystal-border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .empty-state strong {
+    display: block;
+    color: var(--crystal-heading);
+    margin-bottom: 6px;
+  }
+
+  .empty-state p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .check-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+
+  .check-list li {
+    margin-bottom: 6px;
+  }
+
+  .scenario-known,
+  .scenario-unknown {
+    font-size: 0.86rem;
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--text-subtle);
+  }
+
+  .article-more {
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .overview-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .overview-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,422 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+import allPlans from '../../data/plans.json';
+import evidenceList from '../../data/evidence.json';
+import { renderSimpleMarkdown } from '../../lib/render-md';
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const brandPlans = allPlans.filter((p) => p.brandSlug === brand.slug);
+const evidence = evidenceList.find((e) => e.brandId === brand.slug);
+
+const title = `${brand.name}口碑研究｜用户反馈、客服售后与购买风险核验`;
+const description = `${brand.name}（档案编号 #${brand.order}，${brand.reviewStatus}）口碑研究档案：收录 ${brand.planCount} 条历史报价，重点梳理客服售后、退款政策、用户反馈边界与购买风险。`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={brand.url}
+  schemaType="Article"
+  datePublished={brand.sourceDate}
+  dateModified={brand.sourceDate}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '品牌口碑', url: '/brands/' },
+    { name: brand.name, url: brand.url },
+  ]}
+  faqItems={brand.faqs.slice(0, 8)}
+>
+  <article class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <a href="/brands/">品牌口碑</a>
+        <span>/</span>
+        <span aria-current="page">{brand.name}</span>
+      </nav>
+
+      <!-- 1. 名称、日期与审核状态 -->
+      <header class="crystal-card brand-hero">
+        <div class="brand-hero-top">
+          <div class="brand-hero-badges">
+            <span class="badge badge-crystal">档案编号 #{String(brand.order).padStart(2, '0')}（非性能名次）</span>
+            <span class="badge badge-neutral">资料整理日：{brand.sourceDate}</span>
+            <span class:list={['badge', brand.slug === 'lingdong' ? 'badge-bench' : 'badge-warn']}>
+              {brand.reviewStatus}
+            </span>
+          </div>
+          <div class="brand-hero-tools">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="brand-fav-btn"
+              data-slug={brand.slug}
+              data-name={brand.name}
+            >
+              ☆ 收藏品牌
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              onclick={`window.sharePage('${brand.name}口碑研究', 'https://jckoubei.blog${brand.url}')`}
+            >
+              分享链接
+            </button>
+          </div>
+        </div>
+
+        <h1>{brand.name}口碑研究｜服务资料与购买前核验</h1>
+        <p class="brand-hero-summary">{brand.summaryLine}</p>
+
+        <div class="disclosure-box brand-aff-bar">
+          <div>
+            <strong>推广披露与入口说明：</strong>
+            本页包含品牌专属推广链接，通过该入口订阅可能产生推广佣金；编号顺序仅用于档案管理，不代表测速排名或服务质量承诺。
+          </div>
+          <a
+            href={brand.affiliateUrl}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="btn btn-primary btn-sm"
+          >
+            前往 {brand.name}（推广入口）↗
+          </a>
+        </div>
+      </header>
+
+      <div class="brand-layout">
+        <div class="brand-main">
+          <!-- 01. 客户服务与退款政策（机场口碑核心章节 24-25） -->
+          <section class="crystal-card detail-block">
+            <div class="block-head">
+              <h2>01. 客户服务与退款政策核验（核心口碑维度）</h2>
+              <span class="badge badge-crystal">第 24–25 章</span>
+            </div>
+            <h3>客户服务支持</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.supportService)} />
+            <h3>退款与升级政策</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.refundPolicy)} />
+            <h3>支付方式记录</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.paymentInfo)} />
+          </section>
+
+          <!-- 02. 用户评价与风险评估（机场口碑核心章节 30-31） -->
+          <section class="crystal-card detail-block">
+            <div class="block-head">
+              <h2>02. 用户评价边界与购买风险评估</h2>
+              <span class="badge badge-warn">第 30–31 章</span>
+            </div>
+            <div class="empty-feedback-note">
+              <strong>当前状态：暂无经独立核验的一手付费用户评价样本</strong>
+              <div set:html={renderSimpleMarkdown(brand.sections.userReputation)} />
+            </div>
+            <h3 style="margin-top: 16px;">风险评估要点</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.riskAssessment)} />
+          </section>
+
+          <!-- 03. 品牌优势、不足与适用人群（第 26-29 章） -->
+          <section class="bench-card detail-block">
+            <div class="block-head">
+              <h2>03. 品牌优势、不足与适用人群分析</h2>
+              <span class="badge badge-bench">第 26–29 章</span>
+            </div>
+            <h3>产品结构优势</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.prosAnalysis)} />
+            <h3>不足与限制</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.consAnalysis)} />
+            <h3>适合人群与条件</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.suitableCrowd)} />
+            <h3>套餐购买建议</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.buyingAdvice)} />
+          </section>
+
+          <!-- 04. 历史套餐报价记录（第 03-07 章） -->
+          <section class="bench-card detail-block">
+            <div class="block-head">
+              <h2>04. 历史套餐报价记录（共 {brandPlans.length} 条）</h2>
+              <span class="badge badge-warn">历史参考，非本日实时在售价</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">
+              以下数据整理自公开历史资料（含不同版本），不代表本日实际结算页报价；购买前请以商家结算页为准。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>套餐名称</th>
+                    <th>周期</th>
+                    <th>整期参考价</th>
+                    <th>标注额度</th>
+                    <th>折合月均</th>
+                    <th>理论元/GB</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {brandPlans.map((p) => (
+                    <tr>
+                      <td><strong>{p.planName}</strong></td>
+                      <td>{p.cycle}</td>
+                      <td>{p.priceRaw}</td>
+                      <td>{p.quotaRaw}</td>
+                      <td>{p.monthlyEquivRaw}</td>
+                      <td>{p.perGbRaw}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {brand.diffNote && (
+              <div class="disclosure-box" style="margin-top: 14px;">
+                <strong>口径差异与限制：</strong>{brand.diffNote}
+              </div>
+            )}
+            <h3 style="margin-top: 14px;">流量与重置规则</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.trafficRules)} />
+            <h3>历史活动标识</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.promoInfo)} />
+          </section>
+
+          <!-- 05. Clash、客户端兼容与设备限制（第 17-22 章） -->
+          <section class="bench-card detail-block">
+            <h2>05. 客户端兼容、Clash 说明与设备限制</h2>
+            <div class="disclosure-box" style="margin-bottom: 12px;">
+              <strong>Clash 与第三方订阅说明：</strong>{brand.sections.clashNote}
+            </div>
+            <h3>系统客户端记录</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.clients)} />
+            <h3>设备连接限制</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.deviceLimit)} />
+          </section>
+
+          <!-- 06. 品牌基础信息与线路参考（第 01-02、08-16 章） -->
+          <section class="bench-card detail-block">
+            <h2>06. 品牌基础资料与线路测试边界</h2>
+            <div set:html={renderSimpleMarkdown(brand.sections.intro)} />
+            <h3>线路与节点参考</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.linesAndNodes)} />
+            <h3>速度与晚高峰边界</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.speedAndPeak)} />
+            <h3>流媒体 / AI / 游戏说明</h3>
+            <div set:html={renderSimpleMarkdown(brand.sections.scenarios)} />
+          </section>
+
+          <!-- 07. 常见问题 FAQ（20 项） -->
+          <section class="detail-block">
+            <h2>07. {brand.name} 常见问题 FAQ（{brand.faqs.length} 项）</h2>
+            <div class="faq-list">
+              {brand.faqs.map((faq) => (
+                <details class="faq-item">
+                  <summary>{faq.question}</summary>
+                  <div class="faq-body">
+                    <p style="margin: 0;">{faq.answer}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          {brand.sections.sourcesRef && (
+            <section class="bench-card detail-block">
+              <h2>08. 资料来源与引用索引</h2>
+              <div style="font-size: 0.9rem; color: var(--text-muted);" set:html={renderSimpleMarkdown(brand.sections.sourcesRef)} />
+            </section>
+          )}
+        </div>
+
+        <!-- 侧栏：来源、证据状态与购买核验清单 -->
+        <aside class="brand-sidebar">
+          <div class="crystal-card side-card">
+            <h3>来源与证据状态</h3>
+            {evidence && (
+              <dl class="side-dl">
+                <dt>档案审核状态</dt>
+                <dd>{evidence.verificationStatus}</dd>
+                <dt>资料基准日期</dt>
+                <dd>{evidence.checkedAt}</dd>
+                <dt>样本局限</dt>
+                <dd>{evidence.sampleContext}</dd>
+                <dt>利益关系披露</dt>
+                <dd>{evidence.conflictOfInterest}</dd>
+                <dt>品牌回应</dt>
+                <dd>{evidence.brandResponse}</dd>
+              </dl>
+            )}
+          </div>
+
+          <div class="bench-card side-card">
+            <h3>购买前核验清单</h3>
+            <ol class="side-checklist">
+              <li>确认推广入口跳转后的当前结算金额与币种。</li>
+              <li>核对流量是每月重置还是全年/一次性总量。</li>
+              <li>若有 Clash/第三方订阅需求，购买前先联系官方客服确认。</li>
+              <li>优先选择小额月付验证晚高峰与目标服务连通性。</li>
+              <li>保存订单凭证并记录客服工单入口。</li>
+            </ol>
+            <a href="/recommendations/buying-checklist/" class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 8px;">
+              查看完整核验清单
+            </a>
+          </div>
+
+          <div class="bench-card side-card">
+            <h3>纠错与相关研究</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">
+              如发现 {brand.name} 的历史价格、入口状态或条款存在变化，欢迎提交纠错依据。
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <a href="/corrections/" class="btn btn-secondary btn-sm">提交资料纠错</a>
+              <a href="/compare/" class="btn btn-secondary btn-sm">加入品牌对比</a>
+              <a href="/risk/annual/" class="btn btn-ghost btn-sm">年付风险研究 →</a>
+              <a href="/reviews/guide/" class="btn btn-ghost btn-sm">如何识别虚假评价 →</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const STORAGE_KEY = 'jckoubei_favorites';
+  const btn = document.getElementById('brand-fav-btn');
+  if (btn) {
+    const slug = btn.getAttribute('data-slug');
+    const name = btn.getAttribute('data-name');
+    const render = () => {
+      const favs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const exists = favs.some((x) => x.slug === slug);
+      btn.textContent = exists ? '★ 已收藏到个人中心' : '☆ 收藏品牌';
+      btn.setAttribute('aria-pressed', String(exists));
+    };
+    btn.addEventListener('click', () => {
+      let favs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (favs.some((x) => x.slug === slug)) {
+        favs = favs.filter((x) => x.slug !== slug);
+        window.showToast && window.showToast(`已取消收藏 ${name}`);
+      } else {
+        favs.push({ slug, name, url: `/brands/${slug}/`, savedAt: new Date().toISOString().slice(0, 10) });
+        window.showToast && window.showToast(`已收藏 ${name}`);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favs));
+      render();
+    });
+    render();
+  }
+</script>
+
+<style>
+  .brand-hero {
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  .brand-hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand-hero-badges,
+  .brand-hero-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand-hero-summary {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+  .brand-aff-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 28px;
+    align-items: start;
+  }
+  .brand-main {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+  }
+  .detail-block {
+    padding: 24px;
+  }
+  .block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .block-head h2 {
+    margin: 0;
+  }
+  .empty-feedback-note {
+    background: var(--crystal-bg);
+    border: 1px dashed var(--crystal-border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .empty-feedback-note p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+  }
+  .brand-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 86px;
+  }
+  .side-card {
+    padding: 20px;
+  }
+  .side-dl {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+  .side-dl dt {
+    color: var(--text-subtle);
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  .side-dl dd {
+    margin: 2px 0 0;
+    color: var(--text-main);
+  }
+  .side-checklist {
+    padding-left: 1.2rem;
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .side-checklist li {
+    margin-bottom: 8px;
+  }
+  @media (max-width: 960px) {
+    .brand-layout {
+      grid-template-columns: 1fr;
+    }
+    .brand-sidebar {
+      position: static;
+    }
+  }
+</style>

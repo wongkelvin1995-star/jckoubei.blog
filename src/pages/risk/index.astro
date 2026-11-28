@@ -1,0 +1,929 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import brands from '../../data/brands.json';
+import { riskEvents } from '../../data/risk-events';
+import { riskArticles } from '../../data/risk-articles';
+
+const brandCount = brands.length;
+const title = '2026机场风险预警与避坑指南｜停运记录、服务异常与品牌风险查询 - 机场口碑';
+const description = `机场口碑风险预警中心，整理机场停运公告、服务异常、历史运营记录及用户公开反馈，提供${brandCount}家机场品牌资料查询、套餐购买风险分析及实用避坑指南。`;
+
+const statusLegend = [
+  {
+    label: '停运公告',
+    color: 'red',
+    desc: '用于记录运营方明确宣布停止运营的历史事件；若仅取得第三方转述，明确标注来源性质。',
+  },
+  {
+    label: '服务异常反馈',
+    color: 'orange',
+    desc: '用于记录公开用户投诉、节点异常、长期无法连接及售后响应问题，不代表已确认停运。',
+  },
+  {
+    label: '政策与运营调整',
+    color: 'yellow',
+    desc: '用于记录业务范围变化、区域退出、套餐调整、线路迁移及订阅政策变化。',
+  },
+  {
+    label: '历史恢复记录',
+    color: 'green',
+    desc: '用于记录曾经发生异常并出现官方恢复公告或用户恢复反馈的事件（不代表全部用户已恢复）。',
+  },
+];
+
+const eightSignals = [
+  {
+    num: '01',
+    title: '官网长期无法访问',
+    reason: '域名被阻断、DNS污染、CDN故障或运营方停止续费。',
+    method: '切换手机流量与宽带测试，检查既有订阅节点是否仍可连通。',
+    evidence: '需连续多日多网络环境验证并核对官方备用域名公告。',
+    advice: '切勿通过搜索引擎随意点击陌生“最新官网”，谨防钓鱼站。',
+  },
+  {
+    num: '02',
+    title: '大量节点持续异常',
+    reason: '上游机房维护、端口调整、带宽超售或服务能力退化。',
+    method: '核对客户端系统时间、更新订阅后测试多地区节点可用率。',
+    evidence: '记录具体时间段（如晚高峰）、本地运营商与报错日志。',
+    advice: '单一时段波动勿急于定性跑路，持续数日全灭则暂停续费。',
+  },
+  {
+    num: '03',
+    title: '客服长期没有回应',
+    reason: '工单积压、人手不足或售后通道停摆。',
+    method: '查看面板公告更新时间及工单提交后的实际回复间隔。',
+    evidence: '保留工单编号、提交时间与历史沟通截图。',
+    advice: '若超过一周无人处理且伴随节点故障，应暂停长周期续费。',
+  },
+  {
+    num: '04',
+    title: '订阅链接异常失效',
+    reason: '订阅格式变更、面板迁移、套餐到期或 Token 泄露被重置。',
+    method: '登录官方账户面板检查套餐余量、到期日与最新订阅地址。',
+    evidence: '对比客户端报错码（403/404/超时）与面板状态。',
+    advice: '切勿将个人订阅链接粘贴至来源不明的在线转换工具。',
+  },
+  {
+    num: '05',
+    title: '官方公告长期停止更新',
+    reason: '运营团队维护停滞或已转移沟通渠道。',
+    method: '检查面板公告栏及官方通知频道的最近更新日期。',
+    evidence: '核对最近 30–90 天是否存在维护或节点变动说明。',
+    advice: '长期断更的品牌不宜直接购买年付或高额预付包。',
+  },
+  {
+    num: '06',
+    title: '异常低价长期套餐',
+    reason: '突发清仓促销、资金周转压力或远低于带宽成本的定价策略。',
+    method: '对比同品牌历史常规报价及行业常规月付成本结构。',
+    evidence: '留存活动宣传页截图与实际结算金额记录。',
+    advice: '对突发“买一送三”或超低价“永久不限时”大促保持高度警惕。',
+  },
+  {
+    num: '07',
+    title: '退款及余额规则不透明',
+    reason: '未公开完整服务条款、未写明已用流量扣减及手续费规则。',
+    method: '下单前查阅面板帮助中心或通过工单向官方客服书面确认。',
+    evidence: '保存条款页面或客服答复截图作为凭证。',
+    advice: '条款不明时一律坚持月付小额试错，控制单次资金风险。',
+  },
+  {
+    num: '08',
+    title: '仿冒官网与虚假客服',
+    reason: '不法分子利用域名替换搭建高仿站或私发个人收款码诈骗。',
+    method: '逐字核对域名拼写与 HTTPS 证书，确认收银台走官方订单流。',
+    evidence: '保留收款方信息、聊天记录与异常域名截图。',
+    advice: '拒绝向任何陌生个人账户直接转账，不安装未签名可疑客户端。',
+  },
+];
+
+const stopLossSteps = [
+  { step: '第一步', title: '检查本地网络及客户端', desc: '核对设备系统时间、关闭其他代理/加速器冲突，尝试更新一次订阅并切换手机流量交叉测试。' },
+  { step: '第二步', title: '查阅品牌官方公告', desc: '登录账户面板或官方通知频道，确认是否存在节点维护、线路迁移或备用域名更换通知。' },
+  { step: '第三步', title: '通过官方客服确认服务状态', desc: '在面板内提交工单，附上系统版本、客户端与报错截图（切勿发送密码或完整订阅 URL）。' },
+  { step: '第四步', title: '暂缓不必要的续费及升级', desc: '在异常原因未明、服务尚未稳定恢复前，立即停止自动续费或购买长周期套餐。' },
+  { step: '第五步', title: '保存订单、付款凭证及沟通记录', desc: '完整截图保留订单号、支付流水、剩余流量/时长及客服工单对话记录。' },
+  { step: '第六步', title: '根据服务条款申请退款或其他合理处理', desc: '对照品牌公布的退款或迁移政策，按官方指定流程提交申请并记录处理结果。' },
+  { step: '第七步', title: '必要时通过支付平台或适用渠道寻求帮助', desc: '若确认存在未履约或欺诈收款情况，可凭完整交易凭证向支付平台或适用的消费者保护渠道反映。' },
+];
+
+const riskFaqs = [
+  {
+    question: '机场跑路是什么意思？',
+    answer: '指网络代理服务商在未完成服务周期或未妥善退还预付款的情况下，突然停止运营、关闭服务器或切断客服联系通道的行为。',
+  },
+  {
+    question: '机场官网打不开就是跑路了吗？',
+    answer: '不是。官网打不开也可能是本地 DNS 污染、域名被阻断、服务商更换备用域名或临时 CDN 维护所致，应结合现有节点连通性与多来源公告交叉核验。',
+  },
+  {
+    question: '机场节点异常应该如何排查？',
+    answer: '建议依次检查设备系统时间是否同步、套餐是否过期或流量耗尽、重新拉取订阅更新、关闭其他代理软件冲突，并切换 Wi-Fi 与手机流量测试。',
+  },
+  {
+    question: '如何判断机场是否停止运营？',
+    answer: '需要综合观察多个信号：主域名与备用入口连续多日失联、全站节点持续不可用、官方公告停更、工单长期无回应或出现官方停服/迁移公告，不能凭单一故障草率定性。',
+  },
+  {
+    question: '机场购买年付套餐有哪些风险？',
+    answer: '年付虽然账面折合月费较低，但一次性预付整年费用后，若中途发生服务质量下滑、政策变更或停运，未使用的剩余月份往往难以退费。',
+  },
+  {
+    question: '机场价格越便宜风险越高吗？',
+    answer: '不能绝对画等号，但远低于常规带宽与运维成本的超低价套餐，往往更容易出现节点超售、晚高峰拥堵、客服投入不足或长期可持续性存疑的问题。',
+  },
+  {
+    question: '机场客服不回复应该怎么办？',
+    answer: '先检查是否通过官网面板内的正规工单系统提交，并确认公告栏是否有假期或维护说明；若长期失联，应立即暂停续费并保留订单与沟通截图。',
+  },
+  {
+    question: '机场无法使用可以退款吗？',
+    answer: '需视具体服务商的退款条款而定。部分品牌仅支持特定时限及低用量条件下的退款，也有品牌声明不支持退款；如遇区域业务退出等公告，应按官方指引核对退费安排。',
+  },
+  {
+    question: '如何识别假冒机场官网？',
+    answer: '注意核对浏览器地址栏域名拼写（谨防形近字母替换）、拒绝向陌生个人微信/支付宝直接转账、不下载来源不明的修改版客户端安装包。',
+  },
+  {
+    question: '机场历史风险记录是否代表当前状态？',
+    answer: '不完全代表。历史异常或故障记录反映的是特定时间点的问题；品牌可能后续已修复恢复，也可能持续恶化，需结合最近资料检查日期综合判断。',
+  },
+  {
+    question: '机场恢复服务后是否会更新风险记录？',
+    answer: '会的。本站会在核验到官方恢复公告或可靠恢复反馈后更新事件状态为「历史恢复记录」，同时保留原有历史时间线记录以便追溯。',
+  },
+  {
+    question: '如何向本站提交机场风险反馈？',
+    answer: '请前往本站「反馈与投稿」或「评价更正与纠错」页面查看提交规范，提供品牌名称、事件日期、问题描述及脱敏后的公开证据链接，经人工审核后方能归档。',
+  },
+];
+
+const colorBadgeMap = {
+  red: 'badge-risk-red',
+  orange: 'badge-warn',
+  yellow: 'badge-risk-yellow',
+  green: 'badge-risk-green',
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/risk/"
+  schemaType="Article"
+  datePublished="2026-11-27"
+  dateModified="2026-11-28"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '风险预警中心', url: '/risk/' },
+  ]}
+  faqItems={riskFaqs}
+>
+  <!-- 04. 深蓝科技首屏 Hero -->
+  <section class="risk-hero">
+    <div class="container">
+      <nav class="breadcrumb breadcrumb-light" aria-label="面包屑导航">
+        <a href="/">首页</a>
+        <span>/</span>
+        <span aria-current="page">风险预警中心</span>
+      </nav>
+
+      <div class="risk-hero-inner">
+        <span class="hero-tag">Risk Intelligence Center · 机场风险情报与避坑中心</span>
+        <h1>2026机场风险预警与避坑中心</h1>
+        <p class="risk-hero-sub">
+          关注机场服务异常、历史停运事件、运营动态及用户反馈，为用户提供更加全面的购买风险参考与品牌选择依据。
+        </p>
+        <div class="risk-hero-cta">
+          <a href="#risk-events" class="btn btn-primary">查看风险事件</a>
+          <a href="/brands/" class="btn btn-secondary">浏览{brandCount}家机场品牌</a>
+        </div>
+
+        <div class="risk-stats-grid">
+          <div class="risk-stat-item">
+            <strong>{brandCount}家</strong>
+            <span>已收录品牌</span>
+          </div>
+          <div class="risk-stat-item">
+            <strong>{riskEvents.length}条</strong>
+            <span>已归档公开风险事件</span>
+          </div>
+          <div class="risk-stat-item">
+            <strong>4类</strong>
+            <span>事件分类体系</span>
+          </div>
+          <div class="risk-stat-item">
+            <strong>2026-11-28</strong>
+            <span>最近资料检查日期</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. 风险事件状态体系 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>风险事件状态分类体系</h2>
+          <p>
+            本中心并非单纯的“黑名单”，而是按证据性质对公开事件进行分类归档。<strong>没有风险记录不代表绝对安全</strong>，单一异常信号也不足以下结论。
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        {statusLegend.map((item) => (
+          <div class="crystal-card legend-card">
+            <span class:list={['badge', colorBadgeMap[item.color]]}>{item.label}</span>
+            <p>{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 & 07. 最新收录风险事件 + 停运历史 + 服务异常 -->
+  <section class="section section-soft" id="risk-events">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>最新收录风险事件</h2>
+          <p>
+            以下为 2026-11-28 检索归档的首批公开风险事件记录。这些案例独立于本站收录的 {brandCount} 家机场品牌档案，不包含任何推广链接或虚构实测。
+          </p>
+        </div>
+      </div>
+
+      <!-- 筛选栏 -->
+      <div class="crystal-card risk-filter-bar">
+        <div class="risk-filter-grid">
+          <div>
+            <label for="ev-search">关键词搜索</label>
+            <input id="ev-search" type="search" placeholder="搜索品牌名、事件描述..." />
+          </div>
+          <div>
+            <label for="ev-year">年份筛选</label>
+            <select id="ev-year">
+              <option value="all">全部年份</option>
+              <option value="2026">2026 年</option>
+            </select>
+          </div>
+          <div>
+            <label for="ev-type">事件分类</label>
+            <select id="ev-type">
+              <option value="all">全部分类（4类）</option>
+              <option value="停运公告">停运公告</option>
+              <option value="服务异常反馈">服务异常反馈</option>
+              <option value="政策与运营调整">政策与运营调整</option>
+              <option value="历史恢复记录">历史恢复记录</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三列事件卡片 -->
+      <div class="grid-3" id="risk-events-grid" style="margin-top: 20px;">
+        {riskEvents.map((ev) => (
+          <article
+            class="crystal-card event-card"
+            data-search={`${ev.brandName} ${ev.brandIdentifier} ${ev.summary} ${ev.categoryLabel}`.toLowerCase()}
+            data-year={ev.eventYear}
+            data-type={ev.eventType}
+          >
+            <div class="event-card-top">
+              <span class:list={['badge', colorBadgeMap[ev.statusColor]]}>{ev.categoryLabel}</span>
+              <span class="event-date">{ev.eventDate}</span>
+            </div>
+
+            <h3>
+              <a href={`/risk/events/${ev.eventId}/`}>
+                {ev.brandName} {ev.brandIdentifier && <small>({ev.brandIdentifier})</small>}
+              </a>
+            </h3>
+
+            <p class="event-summary">{ev.summary}</p>
+
+            <dl class="event-meta">
+              <div>
+                <dt>证据类型</dt>
+                <dd>{ev.evidenceType}</dd>
+              </div>
+              <div>
+                <dt>可确认事实</dt>
+                <dd>{ev.confirmedFacts[0]}</dd>
+              </div>
+              <div>
+                <dt>应对建议</dt>
+                <dd>{ev.userAdvice}</dd>
+              </div>
+              <div>
+                <dt>最近检查日期</dt>
+                <dd>{ev.sourceCheckedAt}</dd>
+              </div>
+            </dl>
+
+            <div class="event-actions">
+              <a href={`/risk/events/${ev.eventId}/`} class="btn btn-primary btn-sm" style="flex: 1;">
+                查看事件详情
+              </a>
+              <a
+                href={ev.sourceUrls[0].url}
+                target="_blank"
+                rel="nofollow noopener"
+                class="btn btn-secondary btn-sm"
+              >
+                原始来源 ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- 分类聚焦子说明 H2（满足 Section 14 SEO 结构） -->
+      <div class="grid-2" style="margin-top: 28px;">
+        <div class="bench-card" style="padding: 22px;">
+          <h2>机场停运历史记录</h2>
+          <p style="color: var(--text-muted); margin-bottom: 10px;">
+            停运历史记录仅在存在运营方公告或可靠第三方停服归档时收录，如「元素机场 Element（2026-07-08）」及「快连 VPN（2026-04-28 区域业务退出）」。对未独立核验的迁移或退费结果，均明确标示证据限制。
+          </p>
+          <a href="/risk/continuity/" style="font-weight: 600;">阅读跑路与服务中断核验方法 →</a>
+        </div>
+
+        <div class="bench-card" style="padding: 22px;">
+          <h2>机场服务异常反馈</h2>
+          <p style="color: var(--text-muted); margin-bottom: 10px;">
+            服务异常反馈包括公开社区提交的连接超时与客服无响应线索（如「尼尔云 2026-09-29」），以及随后当日修复的历史记录（如「顶级机场 2026-08-31」）。单次异常不直接等同于跑路。
+          </p>
+          <a href="/service/stability/" style="font-weight: 600;">阅读连接故障与晚高峰稳定性研究 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08. 34家机场风险资料查询 -->
+  <section class="section" id="brand-risk-lookup">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>{brandCount}家机场风险资料查询</h2>
+          <p>
+            汇总本站收录的全部 {brandCount} 家机场品牌的套餐周期、售后退款政策与风险核验状态。「暂无已收录风险事件」仅代表本轮公开检索未发现对应停运记录，<strong>不构成绝对安全保证</strong>。
+          </p>
+        </div>
+        <input
+          id="brand-risk-search"
+          type="search"
+          placeholder="筛选品牌名称..."
+          style="min-height: 44px; padding: 8px 14px; border: 1px solid var(--crystal-border); border-radius: 10px; min-width: 240px;"
+        />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>历史套餐与周期</th>
+              <th>售后与退款政策</th>
+              <th>公开风险记录</th>
+              <th>政策与服务限制</th>
+              <th>更新日期</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="brand-risk-tbody">
+            {brands.map((b) => (
+              <tr data-brand-name={`${b.name} ${b.alias}`.toLowerCase()}>
+                <td>
+                  <a href={b.url}><strong>{b.name}</strong></a>
+                  {b.alias && <small style="display: block; color: var(--text-subtle);">{b.alias}</small>}
+                </td>
+                <td>{b.planCount} 条历史记录（{b.minPriceDisplay} 起）</td>
+                <td style="max-width: 240px;">{b.sections.refundPolicy.slice(0, 62)}…</td>
+                <td><span class="badge badge-neutral">暂无已收录风险事件</span><small style="display: block; color: var(--text-subtle);">不构成安全保证</small></td>
+                <td style="max-width: 240px;">
+                  {b.slug === 'lingdong'
+                    ? 'Clash及第三方订阅请通过灵动云官方客服咨询最新情报；未独立实测。'
+                    : '历史资料整理（未独立复核）；结算以官网为准。'}
+                </td>
+                <td>{b.sourceDate}</td>
+                <td>
+                  <div style="display: flex; gap: 6px; flex-wrap: nowrap;">
+                    <a href={b.url} class="btn btn-primary btn-sm">详情</a>
+                    <a
+                      href={b.affiliateUrl}
+                      target="_blank"
+                      rel="sponsored nofollow noopener"
+                      class="btn btn-secondary btn-sm"
+                    >
+                      推广入口
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09. 机场风险识别指南 (8张知识卡片) -->
+  <section class="section section-bench">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>机场风险识别指南（8大常见风险信号）</h2>
+          <p>逐项了解风险产生原因、核验方法、证据要求与应对建议。请记住：单一异常信号不足以判定机场跑路。</p>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        {eightSignals.map((sig) => (
+          <article class="bench-card sig-card">
+            <span class="badge badge-crystal">信号 {sig.num}</span>
+            <h3>{sig.title}</h3>
+            <p><strong>原因：</strong>{sig.reason}</p>
+            <p><strong>判断：</strong>{sig.method}</p>
+            <p><strong>证据：</strong>{sig.evidence}</p>
+            <p><strong>建议：</strong>{sig.advice}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 交互式机场风险自查工具 -->
+  <section class="section" id="risk-self-check">
+    <div class="container">
+      <div class="crystal-card self-check-panel">
+        <span class="badge badge-bench">本地交互工具 · 不收集任何账号与凭证</span>
+        <h2 style="margin-top: 10px;">机场风险自查工具</h2>
+        <p style="color: var(--text-muted);">
+          勾选您当前遇到的异常情况，系统将在本地即时生成对应的排查建议。本工具仅作操作指引，不将勾选数量换算为“跑路概率”。
+        </p>
+
+        <div class="self-check-grid" id="self-check-options">
+          <label class="sc-item"><input type="checkbox" value="site" /> <span>官网无法访问</span></label>
+          <label class="sc-item"><input type="checkbox" value="nodes" /> <span>多个节点无法连接</span></label>
+          <label class="sc-item"><input type="checkbox" value="sub" /> <span>订阅更新失败</span></label>
+          <label class="sc-item"><input type="checkbox" value="support" /> <span>客服长期没有回复</span></label>
+          <label class="sc-item"><input type="checkbox" value="quota" /> <span>套餐权益出现异常</span></label>
+          <label class="sc-item"><input type="checkbox" value="notice" /> <span>官方公告缺失</span></label>
+          <label class="sc-item"><input type="checkbox" value="refund" /> <span>退款申请没有处理</span></label>
+          <label class="sc-item"><input type="checkbox" value="payment" /> <span>被要求向陌生账户付款</span></label>
+        </div>
+
+        <div id="self-check-output" class="self-check-output" aria-live="polite">
+          <p style="margin: 0; color: var(--text-muted);">请勾选上方任意 1 项或多项症状查看分类排查建议。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. 机场购买与止损指南 (7步) -->
+  <section class="section section-soft">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>机场购买与止损指南</h2>
+          <p>机场出现异常后，用户应该怎么办？按以下七步有序排查与止损，减少额外损失。</p>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        {stopLossSteps.map((s) => (
+          <div class="crystal-card step-card">
+            <span class="badge badge-crystal">{s.step}</span>
+            <h3>{s.title}</h3>
+            <p>{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. 12篇风险研究文章 -->
+  <section class="section" id="risk-articles">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>风险研究文章（12 篇深度专题）</h2>
+          <p>围绕跑路征兆、域名故障、月付与年付风险、虚假官网识别与续费检查撰写独立研究指南。</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {riskArticles.map((art) => (
+          <article class="crystal-card art-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-subtle);">
+              <span class="badge badge-warn">{art.category}</span>
+              <time datetime={art.datePublished}>{art.datePublished}</time>
+            </div>
+            <h3><a href={art.url}>{art.title}</a></h3>
+            <p>{art.summary}</p>
+            <a href={art.url} style="font-weight: 600; font-size: 0.9rem;">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. 常见问题 FAQ (12项) -->
+  <section class="section section-soft" id="risk-faq">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>常见问题</h2>
+          <p>解答关于跑路判断、官网失联、退款维权、历史记录时效与风险反馈提交流程的高频疑问。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {riskFaqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <div class="faq-body">
+              <p style="margin: 0;">{faq.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 & 19. 风险反馈与纠错 + 站内核心内链 -->
+  <section class="section">
+    <div class="container">
+      <div class="crystal-card" style="padding: 28px;">
+        <h2>风险反馈与纠错</h2>
+        <p style="color: var(--text-muted);">
+          本站目前为静态发布架构，暂不提供假成功提示的在线自动表单。如需「提交风险反馈」（品牌名称、异常日期、问题类型、脱敏描述与公开证据链接）或「品牌回应与纠错」，请查阅本站审核与联系说明；所有反馈均须经人工核验后方能公开。
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+          <a href="/feedback/" class="btn btn-primary btn-sm">提交风险反馈规范</a>
+          <a href="/corrections/" class="btn btn-secondary btn-sm">资料纠错与品牌回应</a>
+          <a href="/brands/" class="btn btn-secondary btn-sm">34家品牌口碑目录</a>
+          <a href="/reviews/" class="btn btn-secondary btn-sm">用户评价与反馈</a>
+          <a href="/service/" class="btn btn-secondary btn-sm">服务质量评估</a>
+          <a href="/compare/plans/" class="btn btn-secondary btn-sm">套餐价格对比</a>
+          <a href="/articles/" class="btn btn-secondary btn-sm">阅读中心</a>
+          <a href="/disclosure/" class="btn btn-secondary btn-sm">推广披露说明</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // 1. Risk events filter
+  const evSearch = document.getElementById('ev-search');
+  const evYear = document.getElementById('ev-year');
+  const evType = document.getElementById('ev-type');
+  const evCards = Array.from(document.querySelectorAll('#risk-events-grid .event-card'));
+
+  function filterEvents() {
+    const q = (evSearch?.value || '').trim().toLowerCase();
+    const y = evYear?.value || 'all';
+    const t = evType?.value || 'all';
+    evCards.forEach((card) => {
+      const mQ = !q || (card.dataset.search || '').includes(q);
+      const mY = y === 'all' || card.dataset.year === y;
+      const mT = t === 'all' || card.dataset.type === t;
+      card.hidden = !(mQ && mY && mT);
+    });
+  }
+  [evSearch, evYear, evType].forEach((el) => {
+    el && el.addEventListener('input', filterEvents);
+    el && el.addEventListener('change', filterEvents);
+  });
+
+  // 2. 34-brand lookup filter
+  const brandSearch = document.getElementById('brand-risk-search');
+  const brandRows = Array.from(document.querySelectorAll('#brand-risk-tbody tr'));
+  brandSearch &&
+    brandSearch.addEventListener('input', () => {
+      const q = brandSearch.value.trim().toLowerCase();
+      brandRows.forEach((tr) => {
+        tr.hidden = q.length > 0 && !(tr.dataset.brandName || '').includes(q);
+      });
+    });
+
+  // 3. Local interactive self-check tool
+  const scCheckboxes = Array.from(document.querySelectorAll('#self-check-options input[type="checkbox"]'));
+  const scOut = document.getElementById('self-check-output');
+
+  function renderSelfCheck() {
+    const selected = scCheckboxes.filter((c) => c.checked).map((c) => c.value);
+    if (!scOut) return;
+    if (selected.length === 0) {
+      scOut.innerHTML = '<p style="margin: 0; color: var(--text-muted);">请勾选上方任意 1 项或多项症状查看分类排查建议。</p>';
+      return;
+    }
+
+    const adviceBlocks = [];
+    if (selected.includes('site') || selected.includes('nodes') || selected.includes('sub')) {
+      adviceBlocks.push(
+        '<div><strong>1. 建议检查本地设备及网络</strong><p>切换 Wi-Fi 与手机蜂窝网络测试官网或节点；检查系统时间是否自动同步，更新一次订阅并关闭其他代理/加速器冲突。</p></div>'
+      );
+    }
+    if (selected.includes('support') || selected.includes('notice') || selected.includes('quota')) {
+      adviceBlocks.push(
+        '<div><strong>2. 建议核对官方公告与客服</strong><p>登录官方账户面板查看近期维护或线路调整公告；通过面板工单提交报错信息（注意隐藏密码与订阅 URL）。</p></div>'
+      );
+    }
+    if (selected.includes('payment') || selected.includes('support') || selected.includes('refund')) {
+      adviceBlocks.push(
+        '<div><strong>3. 建议暂缓新增付款</strong><p>在服务状态与退款处理未明确前，暂缓续费或升级长周期套餐；如被要求向陌生个人账户直接转账，请立即中止操作。</p></div>'
+      );
+    }
+    adviceBlocks.push(
+      '<div><strong>4. 建议保存相关交易及沟通证据</strong><p>截图留存订单号、支付流水、账户剩余权益、报错日志及工单沟通记录，以便后续申请退费或通过适用渠道处理。</p></div>'
+    );
+
+    scOut.innerHTML = `<div class="sc-result-grid">${adviceBlocks.join('')}</div>`;
+  }
+
+  scCheckboxes.forEach((cb) => cb.addEventListener('change', renderSelfCheck));
+</script>
+
+<style>
+  .risk-hero {
+    background: linear-gradient(135deg, #0F2347 0%, #17346B 55%, #1E448A 100%);
+    color: #FFFFFF;
+    padding: 40px 0 48px;
+    border-bottom: 1px solid #2A4D8F;
+  }
+  .breadcrumb-light,
+  .breadcrumb-light a {
+    color: #CBD5E1;
+  }
+  .risk-hero-inner {
+    max-width: 960px;
+  }
+  .hero-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(98, 216, 255, 0.16);
+    border: 1px solid rgba(98, 216, 255, 0.38);
+    color: #9BE7FF;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .risk-hero h1 {
+    color: #FFFFFF;
+    margin-bottom: 12px;
+  }
+  .risk-hero-sub {
+    color: #E2E8F0;
+    font-size: 1.05rem;
+    margin-bottom: 22px;
+    max-width: 780px;
+  }
+  .risk-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .risk-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .risk-stat-item {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .risk-stat-item strong {
+    font-size: 1.3rem;
+    color: #FFFFFF;
+  }
+  .risk-stat-item span {
+    font-size: 0.82rem;
+    color: #CBD5E1;
+  }
+  .legend-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .legend-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  :global(.badge-risk-red) {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+  }
+  :global(.badge-risk-yellow) {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+  }
+  :global(.badge-risk-green) {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+  }
+  .risk-filter-bar {
+    padding: 18px 20px;
+  }
+  .risk-filter-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 14px;
+  }
+  .risk-filter-grid label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--crystal-heading);
+  }
+  .risk-filter-grid input,
+  .risk-filter-grid select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--crystal-border);
+    border-radius: 10px;
+    background: #FFFFFF;
+  }
+  .event-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .event-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .event-date {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-subtle);
+  }
+  .event-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .event-card h3 small {
+    color: var(--text-subtle);
+    font-weight: 500;
+  }
+  .event-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .event-meta {
+    margin: 4px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--crystal-bg-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+  }
+  .event-meta dt {
+    font-weight: 700;
+    color: var(--crystal-heading);
+    display: inline;
+  }
+  .event-meta dt::after {
+    content: '：';
+  }
+  .event-meta dd {
+    display: inline;
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .event-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .sig-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sig-card h3 {
+    margin: 4px 0;
+    font-size: 1.05rem;
+  }
+  .sig-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .self-check-panel {
+    padding: 28px;
+  }
+  .self-check-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .sc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    min-height: 44px;
+    background: var(--crystal-bg);
+    border: 1px solid var(--crystal-border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .self-check-output {
+    background: #F8FBFF;
+    border: 1px solid #CFE0FA;
+    border-radius: 14px;
+    padding: 18px;
+  }
+  :global(.sc-result-grid) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  :global(.sc-result-grid p) {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .step-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+  .step-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+  .art-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .art-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .art-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+  @media (max-width: 960px) {
+    .risk-stats-grid,
+    .self-check-grid,
+    .steps-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .risk-filter-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    :global(.sc-result-grid),
+    .self-check-grid,
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
