@@ -18,5 +18,8 @@
   "description": "",
   "dependencies": {
     "astro": "^7.4.13"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }
