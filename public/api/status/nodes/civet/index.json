@@ -1,0 +1,7 @@
+{
+  "brand_id": "civet",
+  "brand_name": "灵猫",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

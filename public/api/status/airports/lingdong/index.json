@@ -1,0 +1,60 @@
+{
+  "brand_id": "lingdong",
+  "brand_name": "灵动云",
+  "official_site_status": "官网正常",
+  "official_site_color": "green",
+  "official_site_response_ms": 264,
+  "official_http_code": 200,
+  "node_monitor_enabled": true,
+  "node_name": "香港节点（历史记录）",
+  "download_speed_mbps": "24.10 Mbps",
+  "latency_ms": "58.35 ms",
+  "connection_status": "连接正常",
+  "connection_color": "green",
+  "test_time": "2026-10-23（历史记录）",
+  "data_source": "official_http_probe+historical_node_record",
+  "last_success_time": "2026-11-30 10:55",
+  "note": "官网状态来自真实 HTTPS 请求耗时检测；节点测速来自 2026-10-23 历史外部记录，未接入实时节点测速接口。",
+  "nodes": [
+    {
+      "region": "香港",
+      "flag": "🇭🇰",
+      "node_name": "香港节点（历史记录）",
+      "download_speed_mbps": "24.10 Mbps",
+      "latency_ms": "58.35 ms",
+      "connection_status": "连接正常",
+      "connection_color": "green",
+      "test_time": "2026-10-23（历史记录）"
+    },
+    {
+      "region": "新加坡",
+      "flag": "🇸🇬",
+      "node_name": "新加坡节点（历史记录）",
+      "download_speed_mbps": "18.14 Mbps",
+      "latency_ms": "26.33 ms",
+      "connection_status": "连接正常",
+      "connection_color": "green",
+      "test_time": "2026-10-23（历史记录）"
+    },
+    {
+      "region": "日本",
+      "flag": "🇯🇵",
+      "node_name": "日本节点（历史记录）",
+      "download_speed_mbps": "24.92 Mbps",
+      "latency_ms": "100.00 ms",
+      "connection_status": "连接正常",
+      "connection_color": "green",
+      "test_time": "2026-10-23（历史记录）"
+    },
+    {
+      "region": "美国",
+      "flag": "🇺🇸",
+      "node_name": "美国节点（历史记录）",
+      "download_speed_mbps": "18.25 Mbps",
+      "latency_ms": "203.95 ms",
+      "connection_status": "部分波动",
+      "connection_color": "yellow",
+      "test_time": "2026-10-23（历史记录）"
+    }
+  ]
+}

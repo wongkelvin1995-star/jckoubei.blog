@@ -1,0 +1,7 @@
+{
+  "brand_id": "laddercloud",
+  "brand_name": "梯子云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

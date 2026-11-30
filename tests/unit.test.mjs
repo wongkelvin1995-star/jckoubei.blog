@@ -147,3 +147,43 @@ test('speed-tests.json keeps apiConfigured=false and lingdong has 4 historical n
   assert.equal(speed.brands.lingdong.isHistorical, true);
   assert.equal(speed.brands.lingdong.nodes.length, 4);
 });
+
+test('airport-status.json and /api/status endpoints have unified 13-field schema for all 34 brands', () => {
+  const statusPayload = JSON.parse(fs.readFileSync(path.resolve('src/data/airport-status.json'), 'utf-8'));
+  assert.equal(statusPayload.airports.length, 34);
+  assert.equal(statusPayload.summary.total_airports, 34);
+
+  const requiredFields = [
+    'brand_id',
+    'brand_name',
+    'official_site_status',
+    'official_site_response_ms',
+    'node_monitor_enabled',
+    'node_name',
+    'download_speed_mbps',
+    'latency_ms',
+    'connection_status',
+    'test_time',
+    'data_source',
+    'last_success_time',
+    'note',
+  ];
+
+  for (const item of statusPayload.airports) {
+    for (const key of requiredFields) {
+      assert.ok(key in item, `${item.brand_id} missing field ${key}`);
+    }
+    if (!item.node_monitor_enabled) {
+      assert.equal(item.node_name, '未配置授权测试节点');
+      assert.equal(item.download_speed_mbps, '暂无检测记录');
+      assert.equal(item.latency_ms, '暂无检测记录');
+      assert.equal(item.connection_status, '暂无检测记录');
+      assert.equal(item.test_time, '暂无检测记录');
+    }
+    assert.ok(fs.existsSync(path.resolve(`public/api/status/airports/${item.brand_id}/index.json`)));
+    assert.ok(fs.existsSync(path.resolve(`public/api/status/nodes/${item.brand_id}/index.json`)));
+  }
+
+  assert.ok(fs.existsSync(path.resolve('public/api/status/summary/index.json')));
+  assert.ok(fs.existsSync(path.resolve('public/api/status/airports/index.json')));
+});

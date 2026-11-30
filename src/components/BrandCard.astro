@@ -1,5 +1,5 @@
 ---
-import speedData from '../data/speed-tests.json';
+import airportStatusData from '../data/airport-status.json';
 
 interface BrandCardData {
   order: number;
@@ -24,23 +24,41 @@ interface Props {
 const { brand, showFavorite = false } = Astro.props;
 const monogram = brand.name.replace(/（.*?）/g, '').slice(0, 2);
 
-const brandSpeed = (speedData.brands as Record<string, any>)[brand.slug] || null;
-const initialNode = brandSpeed?.nodes?.[0] || {
-  flag: '🌐',
-  nodeName: '未配置授权测试节点',
-  downloadMbps: '暂无检测记录',
-  latencyMs: '暂无检测记录',
-  status: 'none',
-  statusText: '暂无检测记录',
-  testedAt: '暂无检测记录',
-};
+const statusRecord =
+  (airportStatusData.airports as Array<Record<string, any>>).find(
+    (item) => item.brand_id === brand.slug
+  ) || {
+    brand_id: brand.slug,
+    brand_name: brand.name,
+    official_site_status: '暂无检测',
+    official_site_color: 'gray',
+    official_site_response_ms: null,
+    node_monitor_enabled: false,
+    node_name: '未配置授权测试节点',
+    download_speed_mbps: '暂无检测记录',
+    latency_ms: '暂无检测记录',
+    connection_status: '暂无检测记录',
+    connection_color: 'gray',
+    test_time: '暂无检测记录',
+    data_source: 'none',
+    last_success_time: null,
+    note: '',
+    nodes: [],
+  };
 
-const dotClassMap: Record<string, string> = {
-  normal: 'dot-green',
-  high_latency: 'dot-orange',
-  failed: 'dot-red',
-  testing: 'dot-blue',
-  none: 'dot-gray',
+const initialNodeFlag = statusRecord.nodes?.[0]?.flag || '🌐';
+const officialStatusDisplay =
+  statusRecord.official_site_response_ms !== null &&
+  statusRecord.official_site_response_ms !== undefined
+    ? `${statusRecord.official_site_status} · ${statusRecord.official_site_response_ms} ms`
+    : statusRecord.official_site_status;
+
+const colorDotMap: Record<string, string> = {
+  green: 'dot-green',
+  yellow: 'dot-yellow',
+  red: 'dot-red',
+  gray: 'dot-gray',
+  blue: 'dot-blue',
 };
 ---
 
@@ -87,42 +105,62 @@ const dotClassMap: Record<string, string> = {
     </div>
   </div>
 
-  <!-- 轻量化节点测速与网络状态模块 -->
+  <!-- 机场状态监测模块 -->
   <div
     class="speed-box"
-    data-slug={brand.slug}
-    data-nodes={brandSpeed ? JSON.stringify(brandSpeed.nodes) : '[]'}
-    data-has-api="false"
+    data-brand-id={statusRecord.brand_id}
+    data-nodes={JSON.stringify(statusRecord.nodes || [])}
+    data-node-enabled={String(Boolean(statusRecord.node_monitor_enabled))}
   >
-    <div class="speed-head">
-      <div class="speed-node">
-        <span class:list={['status-dot', dotClassMap[initialNode.status] || 'dot-gray']} data-role="dot" aria-hidden="true"></span>
-        <span class="node-flag" data-role="flag" aria-hidden="true">{initialNode.flag}</span>
-        <strong class="node-name" data-role="node">{initialNode.nodeName}</strong>
+    <div class="monitor-official-row">
+      <div class="monitor-official-badge">
+        <span
+          class:list={['status-dot', colorDotMap[statusRecord.official_site_color] || 'dot-gray']}
+          data-role="official-dot"
+          aria-hidden="true"
+        ></span>
+        <span class="monitor-official-label">官网状态：</span>
+        <strong class="monitor-official-val" data-role="official-status">{officialStatusDisplay}</strong>
       </div>
-      <button type="button" class="retest-btn" data-role="retest" aria-label={`重新检测 ${brand.name} 节点`}>
+      <button
+        type="button"
+        class="retest-btn"
+        data-role="retest"
+        data-brand-id={statusRecord.brand_id}
+        aria-label={`重新检测 ${brand.name} 状态`}
+      >
         <span class="retest-icon" aria-hidden="true">↻</span>
         <span>重新检测</span>
       </button>
     </div>
 
+    <div class="speed-node-row">
+      <span
+        class:list={['status-dot', colorDotMap[statusRecord.connection_color] || 'dot-gray']}
+        data-role="dot"
+        aria-hidden="true"
+      ></span>
+      <span class="node-flag" data-role="flag" aria-hidden="true">{initialNodeFlag}</span>
+      <strong class="node-name" data-role="node">{statusRecord.node_name}</strong>
+    </div>
+
     <div class="speed-values">
       <div class="speed-col">
         <span class="speed-label">下载速度</span>
-        <strong class="speed-mbps" data-role="mbps">{initialNode.downloadMbps}</strong>
+        <strong class="speed-mbps" data-role="mbps">{statusRecord.download_speed_mbps}</strong>
       </div>
       <div class="speed-col">
         <span class="speed-label">网络延迟</span>
-        <strong class="speed-ms" data-role="ms">{initialNode.latencyMs}</strong>
+        <strong class="speed-ms" data-role="ms">{statusRecord.latency_ms}</strong>
       </div>
       <div class="speed-col">
         <span class="speed-label">连接状态</span>
-        <strong class="speed-status-text" data-role="status-text">{initialNode.statusText}</strong>
+        <strong class="speed-status-text" data-role="status-text">{statusRecord.connection_status}</strong>
       </div>
     </div>
 
     <div class="speed-foot">
-      <span data-role="tested-at">检测时间：{initialNode.testedAt}</span>
+      <span data-role="tested-at">检测时间：{statusRecord.test_time}</span>
     </div>
   </div>
 
@@ -155,15 +193,17 @@ const dotClassMap: Record<string, string> = {
 
 <script>
   const CACHE_TTL_MS = 5 * 60 * 1000;
-  const dotClassMap = {
-    normal: 'dot-green',
-    high_latency: 'dot-orange',
-    failed: 'dot-red',
-    testing: 'dot-blue',
-    none: 'dot-gray',
+  const colorDotMap = {
+    green: 'dot-green',
+    yellow: 'dot-yellow',
+    red: 'dot-red',
+    gray: 'dot-gray',
+    blue: 'dot-blue',
   };
 
-  function applyNodeToBox(box, node) {
+  function applyStatusToBox(box, record, selectedNode) {
+    const officialDot = box.querySelector('[data-role="official-dot"]');
+    const officialStatusEl = box.querySelector('[data-role="official-status"]');
     const dot = box.querySelector('[data-role="dot"]');
     const flag = box.querySelector('[data-role="flag"]');
     const nodeEl = box.querySelector('[data-role="node"]');
@@ -172,29 +212,53 @@ const dotClassMap: Record<string, string> = {
     const statusEl = box.querySelector('[data-role="status-text"]');
     const testedEl = box.querySelector('[data-role="tested-at"]');
 
-    if (dot) {
-      dot.className = 'status-dot ' + (dotClassMap[node.status] || 'dot-gray');
+    if (officialDot) {
+      officialDot.className = 'status-dot ' + (colorDotMap[record.official_site_color] || 'dot-gray');
     }
-    if (flag) flag.textContent = node.flag || '🌐';
-    if (nodeEl) nodeEl.textContent = node.nodeName;
-    if (mbpsEl) mbpsEl.textContent = node.downloadMbps;
-    if (msEl) msEl.textContent = node.latencyMs;
-    if (statusEl) statusEl.textContent = node.statusText;
-    if (testedEl) testedEl.textContent = '检测时间：' + node.testedAt;
+    if (officialStatusEl) {
+      const ms = record.official_site_response_ms;
+      officialStatusEl.textContent =
+        ms !== null && ms !== undefined
+          ? `${record.official_site_status} · ${ms} ms`
+          : record.official_site_status || '暂无检测';
+    }
+
+    const activeNode = selectedNode || null;
+    const connColor = activeNode ? activeNode.connection_color : record.connection_color;
+    const nodeName = activeNode ? activeNode.node_name : record.node_name || '未配置授权测试节点';
+    const downloadMbps = activeNode
+      ? activeNode.download_speed_mbps
+      : record.download_speed_mbps || '暂无检测记录';
+    const latencyMs = activeNode ? activeNode.latency_ms : record.latency_ms || '暂无检测记录';
+    const connStatus = activeNode
+      ? activeNode.connection_status
+      : record.connection_status || '暂无检测记录';
+    const testTime = activeNode ? activeNode.test_time : record.test_time || '暂无检测记录';
+
+    if (dot) {
+      dot.className = 'status-dot ' + (colorDotMap[connColor] || 'dot-gray');
+    }
+    if (flag) flag.textContent = (activeNode && activeNode.flag) || '🌐';
+    if (nodeEl) nodeEl.textContent = nodeName;
+    if (mbpsEl) mbpsEl.textContent = downloadMbps;
+    if (msEl) msEl.textContent = latencyMs;
+    if (statusEl) statusEl.textContent = connStatus;
+    if (testedEl) testedEl.textContent = '检测时间：' + testTime;
   }
 
   document.querySelectorAll('.speed-box').forEach((box) => {
-    const slug = box.getAttribute('data-slug');
-    const nodes = JSON.parse(box.getAttribute('data-nodes') || '[]');
-    const cacheKey = `jckoubei_speed_${slug}`;
+    const brandId = box.getAttribute('data-brand-id');
+    if (!brandId) return;
+    const localNodes = JSON.parse(box.getAttribute('data-nodes') || '[]');
+    const cacheKey = `jckoubei_status_${brandId}`;
 
-    // Restore 5-minute cached node selection if valid
+    // Restore 5-minute cached status if valid
     try {
       const raw = localStorage.getItem(cacheKey);
       if (raw) {
         const cached = JSON.parse(raw);
-        if (cached && Date.now() - cached.savedAt < CACHE_TTL_MS && cached.node) {
-          applyNodeToBox(box, cached.node);
+        if (cached && Date.now() - cached.savedAt < CACHE_TTL_MS && cached.record) {
+          applyStatusToBox(box, cached.record, cached.selectedNode);
         }
       }
     } catch {}
@@ -202,7 +266,7 @@ const dotClassMap: Record<string, string> = {
     const btn = box.querySelector('[data-role="retest"]');
     if (!btn) return;
 
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       if (btn.disabled) return;
       btn.disabled = true;
       btn.classList.add('is-loading');
@@ -212,34 +276,40 @@ const dotClassMap: Record<string, string> = {
       if (dot) dot.className = 'status-dot dot-blue';
       if (statusEl) statusEl.textContent = '正在检测';
 
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.classList.remove('is-loading');
+      try {
+        const res = await fetch(`/api/status/airports/${encodeURIComponent(brandId)}/`, {
+          cache: 'no-store',
+        });
+        const record = res.ok ? await res.json() : null;
+        const nodes = (record && Array.isArray(record.nodes) && record.nodes) || localNodes;
+        let selectedNode = null;
 
         if (nodes.length > 0) {
-          // Pick a different verified historical node from this brand's real records
           const currentNodeName = box.querySelector('[data-role="node"]')?.textContent;
-          const pool = nodes.length > 1 ? nodes.filter((n) => n.nodeName !== currentNodeName) : nodes;
-          const nextNode = pool[Math.floor(Math.random() * pool.length)];
-          applyNodeToBox(box, nextNode);
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), node: nextNode }));
-          } catch {}
-          window.showToast && window.showToast('未接入实时测速接口，已切换展示真实历史外部记录');
-        } else {
-          const emptyNode = {
-            flag: '🌐',
-            nodeName: '未配置授权测试节点',
-            downloadMbps: '暂无检测记录',
-            latencyMs: '暂无检测记录',
-            status: 'none',
-            statusText: '暂无检测记录',
-            testedAt: '暂无检测记录',
-          };
-          applyNodeToBox(box, emptyNode);
-          window.showToast && window.showToast('该品牌暂未配置实时测速接口，显示「暂无检测记录」');
+          const pool = nodes.length > 1 ? nodes.filter((n) => n.node_name !== currentNodeName) : nodes;
+          selectedNode = pool[Math.floor(Math.random() * pool.length)];
         }
-      }, 450);
+
+        if (record) {
+          applyStatusToBox(box, record, selectedNode);
+          try {
+            localStorage.setItem(
+              cacheKey,
+              JSON.stringify({ savedAt: Date.now(), record, selectedNode })
+            );
+          } catch {}
+          if (nodes.length > 0) {
+            window.showToast && window.showToast('已从中央状态接口同步官网与历史节点记录');
+          } else {
+            window.showToast && window.showToast('已同步官网状态；该品牌未配置授权测试节点，显示「暂无检测记录」');
+          }
+        }
+      } catch {
+        window.showToast && window.showToast('状态接口请求失败，保留当前最近检测记录');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('is-loading');
+      }
     });
   });
 </script>
@@ -416,14 +486,37 @@ const dotClassMap: Record<string, string> = {
     gap: 8px;
   }
 
-  .speed-head {
+  .monitor-official-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #D6E4FB;
   }
 
-  .speed-node {
+  .monitor-official-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    font-size: 0.76rem;
+    color: var(--crystal-heading);
+  }
+
+  .monitor-official-label {
+    color: var(--text-subtle);
+    white-space: nowrap;
+  }
+
+  .monitor-official-val {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .speed-node-row {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -438,7 +531,7 @@ const dotClassMap: Record<string, string> = {
   }
 
   .dot-green { background-color: #16A34A; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16); }
-  .dot-orange { background-color: #EA580C; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16); }
+  .dot-yellow { background-color: #EAB308; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.2); }
   .dot-red { background-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16); }
   .dot-blue { background-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22); }
   .dot-gray { background-color: #94A3B8; }
@@ -579,5 +672,16 @@ const dotClassMap: Record<string, string> = {
 
   .bcard-cta:hover {
     background: linear-gradient(135deg, #1744B5, #1E54D7);
+  }
+
+  @media (max-width: 520px) {
+    .monitor-official-row {
+      flex-wrap: wrap;
+    }
+
+    .speed-values {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
   }
 </style>

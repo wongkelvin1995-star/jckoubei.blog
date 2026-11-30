@@ -1,0 +1,7 @@
+{
+  "brand_id": "sogo",
+  "brand_name": "Sogo云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

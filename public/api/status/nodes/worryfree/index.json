@@ -1,0 +1,7 @@
+{
+  "brand_id": "worryfree",
+  "brand_name": "无忧",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

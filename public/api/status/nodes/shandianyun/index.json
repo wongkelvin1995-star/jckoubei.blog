@@ -1,0 +1,7 @@
+{
+  "brand_id": "shandianyun",
+  "brand_name": "闪电云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

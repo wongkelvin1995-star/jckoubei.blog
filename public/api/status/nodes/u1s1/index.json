@@ -1,0 +1,7 @@
+{
+  "brand_id": "u1s1",
+  "brand_name": "U1S1（有一说一）",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

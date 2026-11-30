@@ -1,0 +1,19 @@
+{
+  "brand_id": "kuaili",
+  "brand_name": "快狸",
+  "official_site_status": "官网正常",
+  "official_site_color": "green",
+  "official_site_response_ms": 1393,
+  "official_http_code": 200,
+  "node_monitor_enabled": false,
+  "node_name": "未配置授权测试节点",
+  "download_speed_mbps": "暂无检测记录",
+  "latency_ms": "暂无检测记录",
+  "connection_status": "暂无检测记录",
+  "connection_color": "gray",
+  "test_time": "暂无检测记录",
+  "data_source": "official_http_probe",
+  "last_success_time": "2026-11-30 10:55",
+  "note": "官网状态来自真实 HTTPS 请求耗时检测；尚未配置授权测试节点，节点字段如实显示「暂无检测记录」。",
+  "nodes": []
+}

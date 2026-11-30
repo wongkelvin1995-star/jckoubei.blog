@@ -1,0 +1,7 @@
+{
+  "brand_id": "globalcloud",
+  "brand_name": "全球云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

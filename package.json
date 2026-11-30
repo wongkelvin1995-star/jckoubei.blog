@@ -10,6 +10,7 @@
     "check": "astro check",
     "test": "node --test tests/unit.test.mjs",
     "seo:audit": "node scripts/seo-audit.mjs",
+    "status:check": "node scripts/check-official-sites.mjs",
     "indexnow:dry": "node scripts/indexnow.mjs"
   },
   "keywords": [],

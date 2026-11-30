@@ -1,0 +1,7 @@
+{
+  "brand_id": "firefly",
+  "brand_name": "飞为（Firefly）",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

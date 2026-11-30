@@ -1,0 +1,7 @@
+{
+  "brand_id": "twilight",
+  "brand_name": "暮光加速",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

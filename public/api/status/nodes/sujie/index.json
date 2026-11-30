@@ -1,0 +1,7 @@
+{
+  "brand_id": "sujie",
+  "brand_name": "速界",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

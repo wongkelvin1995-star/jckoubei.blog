@@ -1,0 +1,7 @@
+{
+  "brand_id": "yunjieyun",
+  "brand_name": "云界云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

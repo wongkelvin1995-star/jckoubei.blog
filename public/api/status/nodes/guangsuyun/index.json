@@ -1,0 +1,7 @@
+{
+  "brand_id": "guangsuyun",
+  "brand_name": "光速云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

@@ -1,0 +1,7 @@
+{
+  "brand_id": "flashleap",
+  "brand_name": "闪跃",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

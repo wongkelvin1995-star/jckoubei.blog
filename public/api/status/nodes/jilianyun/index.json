@@ -1,0 +1,7 @@
+{
+  "brand_id": "jilianyun",
+  "brand_name": "极连云",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

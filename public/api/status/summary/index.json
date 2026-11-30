@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-11-30 10:55",
+  "total_airports": 34,
+  "official_normal": 29,
+  "official_slow": 0,
+  "official_maintenance": 0,
+  "official_error": 5,
+  "node_monitor_enabled_count": 1,
+  "endpoints": {
+    "summary": "/api/status/summary",
+    "airports": "/api/status/airports",
+    "airport_detail": "/api/status/airports/:id",
+    "node_detail": "/api/status/nodes/:id"
+  }
+}

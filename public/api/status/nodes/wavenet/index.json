@@ -1,0 +1,7 @@
+{
+  "brand_id": "wavenet",
+  "brand_name": "浪网",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}

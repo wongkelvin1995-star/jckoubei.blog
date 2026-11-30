@@ -1,0 +1,7 @@
+{
+  "brand_id": "flyv",
+  "brand_name": "飞V",
+  "node_monitor_enabled": false,
+  "data_source": "official_http_probe",
+  "nodes": []
+}
